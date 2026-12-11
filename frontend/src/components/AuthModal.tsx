@@ -1,14 +1,18 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 
+import { getTranslations } from '../i18n/translations'
 import { useAlgorithmStore } from '../store'
 import { GitHubIcon, LogoMark } from './LogoMark'
 
 export function AuthModal() {
+  const locale = useAlgorithmStore((s) => s.locale)
   const isOpen = useAlgorithmStore((s) => s.isAuthModalOpen)
   const closeAuthModal = useAlgorithmStore((s) => s.closeAuthModal)
   const signInWithGitHub = useAlgorithmStore((s) => s.signInWithGitHub)
   const dialogRef = useRef<HTMLDialogElement>(null)
+
+  const t = getTranslations(locale).auth
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -50,7 +54,7 @@ export function AuthModal() {
         <button
           type="button"
           onClick={closeAuthModal}
-          aria-label="Close sign in dialog"
+          aria-label={t.closeDialog}
           className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#18181B] hover:text-white"
         >
           <X className="h-4 w-4" strokeWidth={1.75} />
@@ -62,7 +66,7 @@ export function AuthModal() {
           id="auth-modal-title"
           className="mt-5 text-[19px] font-semibold tracking-[-0.02em] text-white"
         >
-          Sign in to Algorithmio
+          {t.modalTitle}
         </h2>
 
         <button
@@ -71,7 +75,7 @@ export function AuthModal() {
           className="mt-6 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-[13px] font-semibold text-[#050505] transition-colors hover:bg-[#E4E4E7]"
         >
           <GitHubIcon className="h-4 w-4" />
-          <span>Continue with GitHub</span>
+          <span>{t.continueGithub}</span>
         </button>
 
         <button
@@ -79,7 +83,7 @@ export function AuthModal() {
           onClick={closeAuthModal}
           className="mt-3 w-full py-1.5 text-[13px] font-medium text-[#71717A] transition-colors hover:text-[#A1A1AA]"
         >
-          Continue as guest
+          {t.continueGuest}
         </button>
       </div>
     </dialog>

@@ -7,12 +7,17 @@ import { SplitTraceView } from './components/SplitTraceView'
 import { useAlgorithmStore } from './store'
 
 function App() {
+  const locale = useAlgorithmStore((s) => s.locale)
   const activeView = useAlgorithmStore((s) => s.activeView)
   const isPlaying = useAlgorithmStore((s) => s.isPlaying)
   const speed = useAlgorithmStore((s) => s.speed)
   const stepForward = useAlgorithmStore((s) => s.stepForward)
   const stepBack = useAlgorithmStore((s) => s.stepBack)
   const togglePlay = useAlgorithmStore((s) => s.togglePlay)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
 
   useEffect(() => {
     if (!isPlaying) return

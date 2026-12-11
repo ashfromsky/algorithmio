@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { LogOut } from 'lucide-react'
 
+import { getTranslations } from '../i18n/translations'
 import { useAlgorithmStore } from '../store'
 import { GitHubIcon } from './LogoMark'
 
 export function ProfileMenu() {
+  const locale = useAlgorithmStore((s) => s.locale)
   const user = useAlgorithmStore((s) => s.user)
   const openAuthModal = useAlgorithmStore((s) => s.openAuthModal)
   const signOut = useAlgorithmStore((s) => s.signOut)
@@ -13,6 +15,7 @@ export function ProfileMenu() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
+  const t = getTranslations(locale).auth
 
   useEffect(() => {
     if (!open) return
@@ -43,7 +46,7 @@ export function ProfileMenu() {
         className="flex h-8 items-center gap-2 rounded-full border border-[#242429] bg-[#0C0C0D] px-3.5 text-[13px] font-medium text-white transition-colors hover:border-[#3F3F46] hover:bg-[#141417]"
       >
         <GitHubIcon className="h-3.5 w-3.5 text-white" />
-        <span>Sign in</span>
+        <span>{t.signIn}</span>
       </button>
     )
   }
@@ -95,7 +98,7 @@ export function ProfileMenu() {
             className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-[#A1A1AA] transition-colors hover:bg-[#18181B] hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>Sign out</span>
+            <span>{t.signOut}</span>
           </button>
         </div>
       ) : null}

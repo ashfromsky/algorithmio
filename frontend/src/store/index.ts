@@ -7,6 +7,7 @@ import type {
   AuthUser,
   BenchmarkPoint,
   Distribution,
+  Locale,
   PlaybackSpeed,
   ScaleMode,
 } from '../types/algorithm'
@@ -20,6 +21,7 @@ const MOCK_USER: AuthUser = {
 }
 
 interface AppState {
+  locale: Locale
   activeView: ActiveView
   user: AuthUser | null
   isAuthModalOpen: boolean
@@ -37,6 +39,8 @@ interface AppState {
   scaleMode: ScaleMode
   isRunning: boolean
 
+  setLocale: (locale: Locale) => void
+  toggleLocale: () => void
   setActiveView: (view: ActiveView) => void
   openAuthModal: () => void
   closeAuthModal: () => void
@@ -71,6 +75,7 @@ function createSnapshot(size: number, distribution: Distribution) {
 const initial = createSnapshot(25, 'reversed')
 
 export const useAlgorithmStore = create<AppState>((set, get) => ({
+  locale: 'uk',
   activeView: 'trace',
   user: null,
   isAuthModalOpen: false,
@@ -84,6 +89,8 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
   scaleMode: 'linear',
   isRunning: false,
 
+  setLocale: (locale) => set({ locale }),
+  toggleLocale: () => set((s) => ({ locale: s.locale === 'uk' ? 'en' : 'uk' })),
   setActiveView: (activeView) => set({ activeView }),
   openAuthModal: () => set({ isAuthModalOpen: true }),
   closeAuthModal: () => set({ isAuthModalOpen: false }),

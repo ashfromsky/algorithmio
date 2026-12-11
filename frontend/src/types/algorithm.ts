@@ -6,6 +6,7 @@ export type BenchmarkPoint = components['schemas']['BenchmarkPoint']
 export type CompareResponse = components['schemas']['CompareResponse']
 
 export type ActiveView = 'trace' | 'benchmark'
+export type Locale = 'uk' | 'en'
 export type Distribution = 'random' | 'reversed' | 'nearly-sorted'
 export type PlaybackSpeed = 0.5 | 1 | 2 | 4
 export type ScaleMode = 'linear' | 'log'

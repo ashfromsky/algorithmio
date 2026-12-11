@@ -1,14 +1,19 @@
 import { Play } from 'lucide-react'
 
+import { getTranslations } from '../i18n/translations'
 import { useAlgorithmStore } from '../store'
 import { LogoMark } from './LogoMark'
 import { ProfileMenu } from './ProfileMenu'
 
 export function Header() {
+  const locale = useAlgorithmStore((s) => s.locale)
+  const toggleLocale = useAlgorithmStore((s) => s.toggleLocale)
   const activeView = useAlgorithmStore((s) => s.activeView)
   const setActiveView = useAlgorithmStore((s) => s.setActiveView)
   const triggerRun = useAlgorithmStore((s) => s.triggerRun)
   const isRunning = useAlgorithmStore((s) => s.isRunning)
+
+  const t = getTranslations(locale).nav
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#1C1C20] bg-[#050505]">
@@ -20,10 +25,10 @@ export function Header() {
           </span>
         </div>
 
-        <nav aria-label="Workspace view">
+        <nav aria-label={t.workspaceView}>
           <div
             role="tablist"
-            aria-label="Workspace mode"
+            aria-label={t.workspaceMode}
             className="flex items-center rounded-lg border border-[#1F1F23] bg-[#0C0C0D] p-0.5"
           >
             <button
@@ -37,7 +42,7 @@ export function Header() {
                   : 'text-[#A1A1AA] hover:text-white'
               }`}
             >
-              Trace
+              {t.trace}
             </button>
             <button
               type="button"
@@ -50,7 +55,7 @@ export function Header() {
                   : 'text-[#A1A1AA] hover:text-white'
               }`}
             >
-              Benchmark
+              {t.benchmark}
             </button>
           </div>
         </nav>
@@ -58,11 +63,20 @@ export function Header() {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
+            onClick={toggleLocale}
+            aria-label={t.switchLanguage}
+            className="flex h-8 items-center rounded-full border border-[#242429] bg-[#0C0C0D] px-3 text-[12px] font-semibold text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-white"
+          >
+            {locale === 'uk' ? 'UA' : 'EN'}
+          </button>
+
+          <button
+            type="button"
             onClick={triggerRun}
             className="flex h-8 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-[#050505] transition-colors hover:bg-[#E4E4E7]"
           >
             <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.75} />
-            <span>{isRunning ? 'Running' : 'Run'}</span>
+            <span>{isRunning ? t.running : t.run}</span>
           </button>
 
           <span aria-hidden="true" className="h-5 w-px bg-[#27272A]" />
