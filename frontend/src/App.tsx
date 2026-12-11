@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 
+import { api } from './api/client'
 import { AuthModal } from './components/AuthModal'
 import { BenchmarkView } from './components/BenchmarkView'
 import { Header } from './components/Header'
@@ -18,6 +19,10 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = locale
   }, [locale])
+
+  useEffect(() => {
+    void api.GET('/api/health').catch(() => undefined)
+  }, [])
 
   useEffect(() => {
     if (!isPlaying) return
