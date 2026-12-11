@@ -26,7 +26,7 @@ services:
       context: ..
       dockerfile: infra/Dockerfile.backend
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-algorithmio}:${POSTGRES_PASSWORD:-algorithmio}@postgres:5432/${POSTGRES_DB:-algorithmio}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-algorithmio}:${POSTGRES_PASSWORD:-algorithmio}@postgres:5432/${POSTGRES_DB:-algorithmio}
       CORS_ORIGINS: '["http://localhost:5173"]'
     depends_on:
       postgres:

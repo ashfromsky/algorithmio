@@ -9,11 +9,11 @@ description = "Algorithmio API and runner orchestration"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.13",
-    "asyncpg>=0.29",
     "fastapi>=0.115",
     "granian>=1.6",
     "pydantic>=2.8",
     "pydantic-settings>=2.4",
+    "psycopg[binary]>=3.2",
     "sqlalchemy[asyncio]>=2.0",
 ]
 
