@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-algorithmio}
+      POSTGRES_USER: ${POSTGRES_USER:-algorithmio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-algorithmio}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    profiles:
+      - backend
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-algorithmio}:${POSTGRES_PASSWORD:-algorithmio}@postgres:5432/${POSTGRES_DB:-algorithmio}
+      CORS_ORIGINS: '["http://localhost:5173"]'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:
