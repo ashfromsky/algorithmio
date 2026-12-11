@@ -1,8 +1,10 @@
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
 
+import { getTranslations } from '../i18n/translations'
 import { useAlgorithmStore } from '../store'
 
 export function DebuggerBar() {
+  const locale = useAlgorithmStore((s) => s.locale)
   const isPlaying = useAlgorithmStore((s) => s.isPlaying)
   const currentStep = useAlgorithmStore((s) => s.currentStep)
   const maxStep = useAlgorithmStore((s) => s.maxStep)
@@ -15,9 +17,11 @@ export function DebuggerBar() {
   const setStep = useAlgorithmStore((s) => s.setStep)
   const cycleSpeed = useAlgorithmStore((s) => s.cycleSpeed)
 
+  const t = getTranslations(locale).debugger
+
   return (
     <section
-      aria-label="Trace debugger"
+      aria-label={t.sectionLabel}
       className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F1F23] bg-[#0C0C0D] px-3.5 py-2"
     >
       <div className="flex flex-wrap items-center gap-1.5">
@@ -29,12 +33,12 @@ export function DebuggerBar() {
           {isPlaying ? (
             <>
               <Pause className="h-3.5 w-3.5 fill-current" strokeWidth={1.75} />
-              <span>Pause</span>
+              <span>{t.pause}</span>
             </>
           ) : (
             <>
               <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.75} />
-              <span>Play</span>
+              <span>{t.play}</span>
             </>
           )}
         </button>
@@ -46,7 +50,7 @@ export function DebuggerBar() {
           className="flex h-8 items-center gap-1.5 rounded-lg border border-[#242429] bg-[#111113] px-2.5 text-[12px] font-medium text-[#E4E4E7] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <SkipBack className="h-3.5 w-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
-          <span>Step back</span>
+          <span>{t.stepBack}</span>
         </button>
 
         <button
@@ -56,7 +60,7 @@ export function DebuggerBar() {
           className="flex h-8 items-center gap-1.5 rounded-lg border border-[#242429] bg-[#111113] px-2.5 text-[12px] font-medium text-[#E4E4E7] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <SkipForward className="h-3.5 w-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
-          <span>Step forward</span>
+          <span>{t.stepForward}</span>
         </button>
 
         <button
@@ -65,16 +69,16 @@ export function DebuggerBar() {
           className="flex h-8 items-center gap-1.5 rounded-lg border border-[#242429] bg-[#111113] px-2.5 text-[12px] font-medium text-[#E4E4E7] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B]"
         >
           <RotateCcw className="h-3.5 w-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
-          <span>Reset</span>
+          <span>{t.reset}</span>
         </button>
 
         <button
           type="button"
           onClick={cycleSpeed}
-          title="Cycle playback speed"
+          title={t.cycleSpeed}
           className="flex h-8 items-center gap-1.5 rounded-lg border border-[#242429] bg-[#111113] px-2.5 text-[12px] font-medium tabular-nums transition-colors hover:border-[#3F3F46] hover:bg-[#18181B]"
         >
-          <span className="text-[#71717A]">Speed</span>
+          <span className="text-[#71717A]">{t.speed}</span>
           <span className="text-white">{speed}×</span>
         </button>
       </div>
@@ -86,12 +90,12 @@ export function DebuggerBar() {
           max={Math.max(1, maxStep)}
           value={currentStep}
           onChange={(event) => setStep(Number(event.target.value))}
-          aria-label="Trace step scrubber"
+          aria-label={t.scrubberLabel}
           className="trace-range h-6 w-32 sm:w-40"
         />
 
-        <span className="min-w-[84px] text-right text-[12px] font-medium text-[#A1A1AA] tabular-nums">
-          Step <span className="text-white">{currentStep}</span> / {maxStep}
+        <span className="min-w-[92px] text-right text-[12px] font-medium text-[#A1A1AA] tabular-nums">
+          {t.step} <span className="text-white">{currentStep}</span> / {maxStep}
         </span>
       </div>
     </section>
