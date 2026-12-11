@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
-import { buildCompareData, pickStartStep } from '../data/algorithms'
+import { api } from '../api/client'
+import { buildCompareData, generateArray, pickStartStep } from '../data/algorithms'
 import type {
   ActiveView,
   AlgorithmRun,
@@ -150,6 +151,40 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
       currentStep: activeView === 'trace' ? 0 : next.currentStep,
       isPlaying: activeView === 'trace',
     })
-    window.setTimeout(() => set({ isRunning: false }), 260)
+
+    const values = generateArray(arraySize, distribution)
+    void api
+      .POST('/api/compare', {
+        body: {
+          values,
+          algorithms: ['quicksort', 'bubble_sort'],
+        },
+      })
+      .then(({ data }) => {
+        if (!data) return
+        set((state) => {
+          const quickRemote = data.runs.find((r) => r.algorithm === 'quicksort')
+          const bubbleRemote = data.runs.find((r) => r.algorithm === 'bubble_sort')
+          return {
+            benchmarks: data.benchmarks.length > 0 ? data.benchmarks : state.benchmarks,
+            leftRun: quickRemote
+              ? {
+                  ...state.leftRun,
+                  result: { ...state.leftRun.result, duration_ms: quickRemote.duration_ms },
+                }
+              : state.leftRun,
+            rightRun: bubbleRemote
+              ? {
+                  ...state.rightRun,
+                  result: { ...state.rightRun.result, duration_ms: bubbleRemote.duration_ms },
+                }
+              : state.rightRun,
+          }
+        })
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        window.setTimeout(() => set({ isRunning: false }), 220)
+      })
   },
 }))
