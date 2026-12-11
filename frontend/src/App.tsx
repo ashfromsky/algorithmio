@@ -1,61 +1,56 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
-import { api } from './api/client'
-
-type ConnectionStatus = 'checking' | 'connected' | 'unavailable'
+import { AuthModal } from './components/AuthModal'
+import { BenchmarkView } from './components/BenchmarkView'
+import { Header } from './components/Header'
+import { SplitTraceView } from './components/SplitTraceView'
+import { useAlgorithmStore } from './store'
 
 function App() {
-  const [status, setStatus] = useState<ConnectionStatus>('checking')
+  const activeView = useAlgorithmStore((s) => s.activeView)
+  const isPlaying = useAlgorithmStore((s) => s.isPlaying)
+  const speed = useAlgorithmStore((s) => s.speed)
+  const stepForward = useAlgorithmStore((s) => s.stepForward)
+  const stepBack = useAlgorithmStore((s) => s.stepBack)
+  const togglePlay = useAlgorithmStore((s) => s.togglePlay)
 
   useEffect(() => {
-    let active = true
+    if (!isPlaying) return
+    const timer = window.setInterval(stepForward, Math.max(40, Math.round(240 / speed)))
+    return () => window.clearInterval(timer)
+  }, [isPlaying, speed, stepForward])
 
-    const checkHealth = async () => {
-      try {
-        const { data, error } = await api.GET('/api/health')
-        if (error || !data) {
-          throw new Error('Health check failed')
-        }
-        if (active) setStatus('connected')
-      } catch {
-        if (active) setStatus('unavailable')
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (activeView !== 'trace') return
+      const target = event.target as HTMLElement | null
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      if (document.querySelector('dialog[open]')) return
+
+      if (event.code === 'Space') {
+        event.preventDefault()
+        togglePlay()
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        stepForward()
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        stepBack()
       }
     }
 
-    void checkHealth()
-    return () => {
-      active = false
-    }
-  }, [])
-
-  const label = {
-    checking: 'Checking API connection',
-    connected: 'API connected',
-    unavailable: 'API unavailable',
-  }[status]
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeView, stepBack, stepForward, togglePlay])
 
   return (
-    <main className="min-h-screen bg-[#050505] text-neutral-100">
-      <section className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-8">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-neutral-500">
-          Algorithmio
-        </p>
-        <h1 className="mt-4 text-4xl font-medium tracking-tight">Algorithm sandbox</h1>
-        <p className="mt-8 flex items-center gap-3 font-mono text-sm text-neutral-400">
-          <span
-            aria-hidden="true"
-            className={`h-2 w-2 rounded-full ${
-              status === 'connected'
-                ? 'bg-emerald-500'
-                : status === 'unavailable'
-                  ? 'bg-red-500'
-                  : 'animate-pulse bg-neutral-500'
-            }`}
-          />
-          <span role="status">{label}</span>
-        </p>
-      </section>
-    </main>
+    <div className="min-h-screen bg-[#050505] text-white">
+      <Header />
+      <main className="mx-auto max-w-[1320px] px-5 pt-5 pb-8 sm:px-7">
+        {activeView === 'trace' ? <SplitTraceView /> : <BenchmarkView />}
+      </main>
+      <AuthModal />
+    </div>
   )
 }
 
