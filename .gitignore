@@ -64,3 +64,4 @@ backend/bin/
 *.sqlite*
 *.db
 *.log
+.neon
