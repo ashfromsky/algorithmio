@@ -76,6 +76,8 @@ export function BenchmarkView() {
   const benchmarkLanguage = useAlgorithmStore((s) => s.benchmarkLanguage)
   const benchmarkAlgorithm = useAlgorithmStore((s) => s.benchmarkAlgorithm)
   const scaleMode = useAlgorithmStore((s) => s.scaleMode)
+  const isRunning = useAlgorithmStore((s) => s.isRunning)
+  const errorMessage = useAlgorithmStore((s) => s.errorMessage)
 
   const setScaleMode = useAlgorithmStore((s) => s.setScaleMode)
   const setBenchmarkMode = useAlgorithmStore((s) => s.setBenchmarkMode)
@@ -83,6 +85,7 @@ export function BenchmarkView() {
   const setBenchmarkAlgorithm = useAlgorithmStore((s) => s.setBenchmarkAlgorithm)
 
   const t = getTranslations(locale).benchmark
+  const navT = getTranslations(locale).nav
   const numberLocale = locale === 'uk' ? 'uk-UA' : 'en-US'
 
   const scaleModes: { id: ScaleMode; label: string }[] = [
@@ -161,6 +164,28 @@ export function BenchmarkView() {
       </div>
 
       <ParamsBar />
+
+      {isRunning ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="overflow-hidden rounded-xl border border-[#1F1F23] bg-[#0C0C0D]"
+        >
+          <div className="h-0.5 w-full overflow-hidden bg-[#18181B]">
+            <div className="algo-progress-bar h-full w-1/3 rounded-full bg-white/80" />
+          </div>
+          <div className="flex items-center gap-2.5 px-4 py-2 text-[12px] text-[#A1A1AA]">
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-white" />
+            <span>{navT.runningBenchmarks}</span>
+          </div>
+        </div>
+      ) : null}
+
+      {errorMessage ? (
+        <div className="rounded-xl border border-red-900/60 bg-red-950/30 px-4 py-2.5 text-[13px] text-red-200">
+          {errorMessage}
+        </div>
+      ) : null}
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F1F23] bg-[#0C0C0D] px-3.5 py-2">
         <div className="flex flex-wrap items-center gap-3">

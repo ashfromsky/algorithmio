@@ -4,11 +4,13 @@ import { AuthModal } from './components/AuthModal'
 import { BenchmarkView } from './components/BenchmarkView'
 import { Header } from './components/Header'
 import { SplitTraceView } from './components/SplitTraceView'
+import { StartupLoader } from './components/StartupLoader'
 import { useAlgorithmStore } from './store'
 
 function App() {
   const locale = useAlgorithmStore((s) => s.locale)
   const activeView = useAlgorithmStore((s) => s.activeView)
+  const isInitializing = useAlgorithmStore((s) => s.isInitializing)
   const isPlaying = useAlgorithmStore((s) => s.isPlaying)
   const speed = useAlgorithmStore((s) => s.speed)
   const stepForward = useAlgorithmStore((s) => s.stepForward)
@@ -57,7 +59,13 @@ function App() {
     <div className="min-h-screen bg-[#050505] text-white">
       <Header />
       <main className="mx-auto max-w-[1320px] px-5 pt-5 pb-8 sm:px-7">
-        {activeView === 'trace' ? <SplitTraceView /> : <BenchmarkView />}
+        {isInitializing ? (
+          <StartupLoader />
+        ) : activeView === 'trace' ? (
+          <SplitTraceView />
+        ) : (
+          <BenchmarkView />
+        )}
       </main>
       <AuthModal />
     </div>

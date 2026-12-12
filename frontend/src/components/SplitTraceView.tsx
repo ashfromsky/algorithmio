@@ -157,6 +157,7 @@ export function SplitTraceView() {
   const leftRun = useAlgorithmStore((s) => s.leftRun)
   const rightRun = useAlgorithmStore((s) => s.rightRun)
   const currentStep = useAlgorithmStore((s) => s.currentStep)
+  const isRunning = useAlgorithmStore((s) => s.isRunning)
   const errorMessage = useAlgorithmStore((s) => s.errorMessage)
 
   const t = getTranslations(locale).trace
@@ -200,6 +201,15 @@ export function SplitTraceView() {
 
       <ParamsBar />
       <DebuggerBar />
+
+      {isRunning ? (
+        <div
+          aria-hidden="true"
+          className="h-0.5 w-full overflow-hidden rounded-full bg-[#18181B]"
+        >
+          <div className="algo-progress-bar h-full w-1/3 rounded-full bg-white/75" />
+        </div>
+      ) : null}
 
       {errorMessage ? (
         <div className="rounded-xl border border-red-900/60 bg-red-950/30 px-4 py-2.5 text-[13px] text-red-200">

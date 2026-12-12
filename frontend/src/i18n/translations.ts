@@ -12,6 +12,9 @@ export const TRANSLATIONS = {
       share: 'Поділитися',
       copied: 'Скопійовано',
       switchLanguage: 'Перемкнути мову',
+      loadingTitle: 'Ініціалізація середовища виконання',
+      loadingSubtitle: 'Підключення ранерів Python, JS, Go, Rust, C++ та Java…',
+      runningBenchmarks: 'Виконання бенчмарків (N = 100–3 000)…',
     },
     auth: {
       signIn: 'Увійти',
@@ -118,6 +121,9 @@ export const TRANSLATIONS = {
       share: 'Share',
       copied: 'Copied',
       switchLanguage: 'Switch language',
+      loadingTitle: 'Initializing execution sandbox',
+      loadingSubtitle: 'Connecting Python, JS, Go, Rust, C++ & Java runners…',
+      runningBenchmarks: 'Running benchmarks across N = 100–3,000…',
     },
     auth: {
       signIn: 'Sign in',

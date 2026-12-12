@@ -131,7 +131,10 @@ interface AppState {
   isPlaying: boolean
   speed: PlaybackSpeed
   scaleMode: ScaleMode
+  isInitializing: boolean
   isRunning: boolean
+  traceStale: boolean
+  benchmarksStale: boolean
   isSharing: boolean
   shareNotice: string | null
   errorMessage: string | null
@@ -237,14 +240,26 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
   isPlaying: false,
   speed: 1,
   scaleMode: 'linear',
+  isInitializing: true,
   isRunning: false,
+  traceStale: true,
+  benchmarksStale: true,
   isSharing: false,
   shareNotice: null,
   errorMessage: null,
 
   setLocale: (locale) => set({ locale }),
   toggleLocale: () => set((s) => ({ locale: s.locale === 'uk' ? 'en' : 'uk' })),
-  setActiveView: (activeView) => set({ activeView }),
+  setActiveView: (activeView) => {
+    set({ activeView })
+    const state = get()
+    if (state.isInitializing || state.isRunning) return
+    if (activeView === 'benchmark' && (state.benchmarksStale || state.benchmarks.length === 0)) {
+      void state.triggerRun()
+    } else if (activeView === 'trace' && state.traceStale) {
+      void state.triggerRun()
+    }
+  },
   openAuthModal: () => set({ isAuthModalOpen: true }),
   closeAuthModal: () => set({ isAuthModalOpen: false }),
 
@@ -269,6 +284,7 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
   },
 
   initializeApp: async () => {
+    set({ isInitializing: true })
     try {
       const [catResp, meResp] = await Promise.all([
         fetch('/api/algorithms'),
@@ -295,6 +311,7 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
         if (shareResp.ok) {
           const record = (await shareResp.json()) as ComparisonRecord
           get().loadSavedComparison(record)
+          set({ isInitializing: false })
           return
         }
       } catch {
@@ -302,7 +319,11 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
       }
     }
 
-    await get().triggerRun()
+    try {
+      await get().triggerRun()
+    } finally {
+      set({ isInitializing: false })
+    }
   },
 
   setCategory: (category) => {
@@ -321,63 +342,77 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
       benchmarkAlgorithm: leftAlgorithm,
       distribution: category === 'searching' ? 'sorted' : 'reversed',
       isPlaying: false,
+      traceStale: true,
+      benchmarksStale: true,
     })
     void get().triggerRun()
   },
 
   setLeftAlgorithm: (leftAlgorithm) => {
-    set({ leftAlgorithm, benchmarkAlgorithm: leftAlgorithm, isPlaying: false })
+    set({
+      leftAlgorithm,
+      benchmarkAlgorithm: leftAlgorithm,
+      isPlaying: false,
+      traceStale: true,
+      benchmarksStale: true,
+    })
     void get().triggerRun()
   },
 
   setLeftLanguage: (leftLanguage) => {
-    set({ leftLanguage, isPlaying: false })
+    set({ leftLanguage, isPlaying: false, traceStale: true, benchmarksStale: true })
     void get().triggerRun()
   },
 
   setRightAlgorithm: (rightAlgorithm) => {
-    set({ rightAlgorithm, isPlaying: false })
+    set({ rightAlgorithm, isPlaying: false, traceStale: true, benchmarksStale: true })
     void get().triggerRun()
   },
 
   setRightLanguage: (rightLanguage) => {
-    set({ rightLanguage, isPlaying: false })
+    set({ rightLanguage, isPlaying: false, traceStale: true, benchmarksStale: true })
     void get().triggerRun()
   },
 
   setArraySize: (arraySize) => {
-    set({ arraySize, isPlaying: false })
+    set({ arraySize, isPlaying: false, traceStale: true })
     void get().triggerRun()
   },
 
   setDistribution: (distribution) => {
-    set({ distribution, isPlaying: false })
+    set({ distribution, isPlaying: false, traceStale: true, benchmarksStale: true })
     void get().triggerRun()
   },
 
   setSeed: (seed) => {
-    set({ seed, isPlaying: false })
+    set({ seed, isPlaying: false, traceStale: true, benchmarksStale: true })
     void get().triggerRun()
   },
 
   setSearchScenario: (searchScenario) => {
-    set({ searchScenario, isPlaying: false })
+    set({ searchScenario, isPlaying: false, traceStale: true, benchmarksStale: true })
     void get().triggerRun()
   },
 
   setBenchmarkMode: (benchmarkMode) => {
-    set({ benchmarkMode })
-    void get().triggerRun()
+    set({ benchmarkMode, benchmarksStale: true })
+    if (get().activeView === 'benchmark') {
+      void get().triggerRun()
+    }
   },
 
   setBenchmarkLanguage: (benchmarkLanguage) => {
-    set({ benchmarkLanguage })
-    void get().triggerRun()
+    set({ benchmarkLanguage, benchmarksStale: true })
+    if (get().activeView === 'benchmark') {
+      void get().triggerRun()
+    }
   },
 
   setBenchmarkAlgorithm: (benchmarkAlgorithm) => {
-    set({ benchmarkAlgorithm })
-    void get().triggerRun()
+    set({ benchmarkAlgorithm, benchmarksStale: true })
+    if (get().activeView === 'benchmark') {
+      void get().triggerRun()
+    }
   },
 
   togglePlay: () => {
@@ -416,6 +451,7 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
 
   triggerRun: async () => {
     const {
+      activeView,
       catalog,
       category,
       leftAlgorithm,
@@ -429,7 +465,11 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
       benchmarkMode,
       benchmarkLanguage,
       benchmarkAlgorithm,
+      lastCompareResponse,
     } = get()
+
+    const includeTrace = activeView === 'trace'
+    const includeBenchmark = activeView === 'benchmark'
 
     set({ isRunning: true, errorMessage: null })
     const benchAlgos = Array.from(new Set([leftAlgorithm, rightAlgorithm]))
@@ -446,8 +486,8 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
             { algorithm: leftAlgorithm, language: leftLanguage },
             { algorithm: rightAlgorithm, language: rightLanguage },
           ],
-          include_trace: true,
-          include_benchmark: true,
+          include_trace: includeTrace,
+          include_benchmark: includeBenchmark,
           benchmark_mode: benchmarkMode,
           benchmark_language: benchmarkLanguage,
           benchmark_algorithm: benchmarkAlgorithm || leftAlgorithm,
@@ -463,22 +503,42 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
         return
       }
       const data = (await resp.json()) as CompareResponse
-      const leftRaw = data.runs[0]
-      const rightRaw = data.runs[1] ?? data.runs[0]
-      const leftRun = hydrateAlgorithmRun(leftRaw, data.input_values, catalog)
-      const rightRun = hydrateAlgorithmRun(rightRaw, data.input_values, catalog)
-      const maxStep = Math.max(leftRun.frames.length, rightRun.frames.length) - 1
-      set({
-        leftRun,
-        rightRun,
-        benchmarks: data.benchmarks,
-        lastCompareResponse: data,
-        resolvedTarget: data.target,
-        maxStep,
-        currentStep: 0,
-        isPlaying: false,
-        isRunning: false,
-      })
+
+      if (includeTrace && data.runs.length > 0) {
+        const leftRaw = data.runs[0]
+        const rightRaw = data.runs[1] ?? data.runs[0]
+        const leftRun = hydrateAlgorithmRun(leftRaw, data.input_values, catalog)
+        const rightRun = hydrateAlgorithmRun(rightRaw, data.input_values, catalog)
+        const maxStep = Math.max(leftRun.frames.length, rightRun.frames.length) - 1
+        set({
+          leftRun,
+          rightRun,
+          lastCompareResponse: {
+            ...data,
+            benchmarks: lastCompareResponse?.benchmarks ?? data.benchmarks,
+          },
+          resolvedTarget: data.target,
+          maxStep,
+          currentStep: 0,
+          isPlaying: false,
+          isRunning: false,
+          traceStale: false,
+        })
+      } else {
+        set({
+          benchmarks: data.benchmarks,
+          lastCompareResponse: lastCompareResponse
+            ? {
+                ...lastCompareResponse,
+                benchmark_mode: data.benchmark_mode,
+                benchmarks: data.benchmarks,
+              }
+            : data,
+          resolvedTarget: data.target,
+          isRunning: false,
+          benchmarksStale: false,
+        })
+      }
     } catch (err) {
       set({
         errorMessage: err instanceof Error ? err.message : 'Execution failed',
@@ -576,6 +636,8 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
       maxStep,
       currentStep: 0,
       isPlaying: false,
+      traceStale: false,
+      benchmarksStale: (summary.benchmarks?.length ?? 0) === 0,
     })
   },
 }))

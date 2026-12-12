@@ -190,3 +190,40 @@ dialog.auth-dialog::backdrop {
 .recharts-wrapper svg {
   outline: none;
 }
+
+@keyframes algo-bar-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+    opacity: 0.38;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes algo-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.algo-bar-loader {
+  transform-origin: bottom;
+  animation: algo-bar-pulse 1.1s ease-in-out infinite;
+}
+
+.algo-progress-bar {
+  animation: algo-indeterminate 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .algo-bar-loader,
+  .algo-progress-bar {
+    animation: none;
+  }
+}
