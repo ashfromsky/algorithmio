@@ -1,0 +1,1101 @@
+{
+  "schema_version": 1,
+  "synced_at": "2026-12-12T15:02:58+00:00",
+  "categories": [
+    "sorting",
+    "searching"
+  ],
+  "languages": [
+    "python",
+    "javascript",
+    "go",
+    "rust",
+    "cpp",
+    "java"
+  ],
+  "upstreams": {
+    "cp-algorithms": {
+      "repo": "https://github.com/cp-algorithms/cp-algorithms",
+      "commit_sha": "3af1e58783bb301fe811928bef857575560320b2",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "cp-algorithms-aux": {
+      "repo": "https://github.com/cp-algorithms/cp-algorithms-aux",
+      "commit_sha": "7f62e65500566ec039dfdb7e6e3085ff6df6b655",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  "algorithms": [
+    {
+      "id": "quicksort",
+      "name": "Quick Sort",
+      "category": "sorting",
+      "complexity": {
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n\u00b2)",
+        "space": "O(log n)",
+        "display": "O(n log n)"
+      },
+      "description": "Divide-and-conquer comparison sort using median-of-three Lomuto partitioning.",
+      "upstream": {
+        "source": "cp-algorithms",
+        "article_path": "src/sequences/k-th.md",
+        "note": "Partitioning scheme aligns with quick-order statistics in CP-Algorithms; preserved existing Algorithmio baseline.",
+        "commit_sha": "3af1e58783bb301fe811928bef857575560320b2",
+        "repo_url": "https://github.com/cp-algorithms/cp-algorithms",
+        "source_url": "https://github.com/cp-algorithms/cp-algorithms/blob/3af1e58783bb301fe811928bef857575560320b2/src/sequences/k-th.md",
+        "canonical_url": "https://cp-algorithms.com/sequences/k-th.html",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "metadata": {
+          "markdown_title": "$K$th order statistic in $O(N)$",
+          "complexity_mentions": [
+            "$O(N)$",
+            "$O(n \\log n )$"
+          ]
+        }
+      },
+      "implemented_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "tested_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "missing_languages": [],
+      "implementation_hashes": {
+        "python": "b0ba03f7544c9cfe",
+        "javascript": "268260c9ba32e9e8",
+        "go": "0b12dfdab94c2bd8",
+        "rust": "cb47b15445faf90a",
+        "cpp": "0ffaf8ecc2fd7b52",
+        "java": "8479bce3a480b3dd"
+      },
+      "tested_hashes": {
+        "python": "b0ba03f7544c9cfe",
+        "javascript": "268260c9ba32e9e8",
+        "go": "0b12dfdab94c2bd8",
+        "rust": "cb47b15445faf90a",
+        "cpp": "0ffaf8ecc2fd7b52",
+        "java": "8479bce3a480b3dd"
+      },
+      "available": true,
+      "code_refs": {
+        "python": [
+          "quicksort.base",
+          "quicksort.done",
+          "quicksort.init",
+          "quicksort.partition.compare",
+          "quicksort.partition.lock",
+          "quicksort.partition.pivot",
+          "quicksort.partition.place_pivot",
+          "quicksort.partition.swap"
+        ],
+        "javascript": [
+          "quicksort.base",
+          "quicksort.done",
+          "quicksort.init",
+          "quicksort.partition.compare",
+          "quicksort.partition.lock",
+          "quicksort.partition.pivot",
+          "quicksort.partition.place_pivot",
+          "quicksort.partition.swap"
+        ],
+        "go": [
+          "quicksort.base",
+          "quicksort.done",
+          "quicksort.init",
+          "quicksort.partition.compare",
+          "quicksort.partition.lock",
+          "quicksort.partition.pivot",
+          "quicksort.partition.place_pivot",
+          "quicksort.partition.swap"
+        ],
+        "rust": [
+          "quicksort.base",
+          "quicksort.done",
+          "quicksort.init",
+          "quicksort.partition.compare",
+          "quicksort.partition.lock",
+          "quicksort.partition.pivot",
+          "quicksort.partition.place_pivot",
+          "quicksort.partition.swap"
+        ],
+        "cpp": [
+          "quicksort.base",
+          "quicksort.done",
+          "quicksort.init",
+          "quicksort.partition.compare",
+          "quicksort.partition.lock",
+          "quicksort.partition.pivot",
+          "quicksort.partition.place_pivot",
+          "quicksort.partition.swap"
+        ],
+        "java": [
+          "quicksort.base",
+          "quicksort.done",
+          "quicksort.init",
+          "quicksort.partition.compare",
+          "quicksort.partition.lock",
+          "quicksort.partition.pivot",
+          "quicksort.partition.place_pivot",
+          "quicksort.partition.swap"
+        ]
+      }
+    },
+    {
+      "id": "bubble_sort",
+      "name": "Bubble Sort",
+      "category": "sorting",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n\u00b2)",
+        "worst": "O(n\u00b2)",
+        "space": "O(1)",
+        "display": "O(n\u00b2)"
+      },
+      "description": "Adjacent-swap comparison sort with early-exit optimization on sorted inputs.",
+      "upstream": {
+        "source": "algorithmio",
+        "article_path": null,
+        "note": "Preserved existing Algorithmio baseline sorting algorithm.",
+        "commit_sha": null,
+        "repo_url": "https://github.com/ashfromsky/algorithmio",
+        "source_url": null,
+        "canonical_url": null,
+        "license": "MIT / Algorithmio",
+        "license_url": null
+      },
+      "implemented_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "tested_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "missing_languages": [],
+      "implementation_hashes": {
+        "python": "a72203052fb2c638",
+        "javascript": "6b7ba0463c343517",
+        "go": "91091c6cbf5059dd",
+        "rust": "ec0b763b113c8f9d",
+        "cpp": "746ab1b0b51ef12d",
+        "java": "0b065db02e737b0b"
+      },
+      "tested_hashes": {
+        "python": "a72203052fb2c638",
+        "javascript": "6b7ba0463c343517",
+        "go": "91091c6cbf5059dd",
+        "rust": "ec0b763b113c8f9d",
+        "cpp": "746ab1b0b51ef12d",
+        "java": "0b065db02e737b0b"
+      },
+      "available": true,
+      "code_refs": {
+        "python": [
+          "bubble_sort.done",
+          "bubble_sort.init",
+          "bubble_sort.loop.compare",
+          "bubble_sort.loop.lock",
+          "bubble_sort.loop.swap"
+        ],
+        "javascript": [
+          "bubble_sort.done",
+          "bubble_sort.init",
+          "bubble_sort.loop.compare",
+          "bubble_sort.loop.lock",
+          "bubble_sort.loop.swap"
+        ],
+        "go": [
+          "bubble_sort.done",
+          "bubble_sort.init",
+          "bubble_sort.loop.compare",
+          "bubble_sort.loop.lock",
+          "bubble_sort.loop.swap"
+        ],
+        "rust": [
+          "bubble_sort.done",
+          "bubble_sort.init",
+          "bubble_sort.loop.compare",
+          "bubble_sort.loop.lock",
+          "bubble_sort.loop.swap"
+        ],
+        "cpp": [
+          "bubble_sort.done",
+          "bubble_sort.init",
+          "bubble_sort.loop.compare",
+          "bubble_sort.loop.lock",
+          "bubble_sort.loop.swap"
+        ],
+        "java": [
+          "bubble_sort.done",
+          "bubble_sort.init",
+          "bubble_sort.loop.compare",
+          "bubble_sort.loop.lock",
+          "bubble_sort.loop.swap"
+        ]
+      }
+    },
+    {
+      "id": "merge_sort",
+      "name": "Merge Sort",
+      "category": "sorting",
+      "complexity": {
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(n)",
+        "display": "O(n log n)"
+      },
+      "description": "Stable divide-and-conquer sort recursively merging sorted halves.",
+      "upstream": {
+        "source": "algorithmio",
+        "article_path": null,
+        "note": "Classic comparison sorting baseline.",
+        "commit_sha": null,
+        "repo_url": "https://github.com/ashfromsky/algorithmio",
+        "source_url": null,
+        "canonical_url": null,
+        "license": "MIT / Algorithmio",
+        "license_url": null
+      },
+      "implemented_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "tested_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "missing_languages": [],
+      "implementation_hashes": {
+        "python": "28de2031e32d0ad1",
+        "javascript": "3873fb7d2ea782be",
+        "go": "ce15e6c49b7561a2",
+        "rust": "40da1ce3cbad3523",
+        "cpp": "4a0f435b15df9e90",
+        "java": "e8c7e06bd5827c53"
+      },
+      "tested_hashes": {
+        "python": "28de2031e32d0ad1",
+        "javascript": "3873fb7d2ea782be",
+        "go": "ce15e6c49b7561a2",
+        "rust": "40da1ce3cbad3523",
+        "cpp": "4a0f435b15df9e90",
+        "java": "e8c7e06bd5827c53"
+      },
+      "available": true,
+      "code_refs": {
+        "python": [
+          "merge_sort.done",
+          "merge_sort.init",
+          "merge_sort.merge.compare",
+          "merge_sort.merge.copy_rest",
+          "merge_sort.merge.start",
+          "merge_sort.merge.write"
+        ],
+        "javascript": [
+          "merge_sort.done",
+          "merge_sort.init",
+          "merge_sort.merge.compare",
+          "merge_sort.merge.copy_rest",
+          "merge_sort.merge.start",
+          "merge_sort.merge.write"
+        ],
+        "go": [
+          "merge_sort.done",
+          "merge_sort.init",
+          "merge_sort.merge.compare",
+          "merge_sort.merge.copy_rest",
+          "merge_sort.merge.start",
+          "merge_sort.merge.write"
+        ],
+        "rust": [
+          "merge_sort.done",
+          "merge_sort.init",
+          "merge_sort.merge.compare",
+          "merge_sort.merge.copy_rest",
+          "merge_sort.merge.start",
+          "merge_sort.merge.write"
+        ],
+        "cpp": [
+          "merge_sort.done",
+          "merge_sort.init",
+          "merge_sort.merge.compare",
+          "merge_sort.merge.copy_rest",
+          "merge_sort.merge.start",
+          "merge_sort.merge.write"
+        ],
+        "java": [
+          "merge_sort.done",
+          "merge_sort.init",
+          "merge_sort.merge.compare",
+          "merge_sort.merge.copy_rest",
+          "merge_sort.merge.start",
+          "merge_sort.merge.write"
+        ]
+      }
+    },
+    {
+      "id": "insertion_sort",
+      "name": "Insertion Sort",
+      "category": "sorting",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n\u00b2)",
+        "worst": "O(n\u00b2)",
+        "space": "O(1)",
+        "display": "O(n\u00b2)"
+      },
+      "description": "Adaptive in-place sort inserting each element into the sorted prefix.",
+      "upstream": {
+        "source": "algorithmio",
+        "article_path": null,
+        "note": "Adaptive sorting baseline for nearly-sorted inputs.",
+        "commit_sha": null,
+        "repo_url": "https://github.com/ashfromsky/algorithmio",
+        "source_url": null,
+        "canonical_url": null,
+        "license": "MIT / Algorithmio",
+        "license_url": null
+      },
+      "implemented_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "tested_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "missing_languages": [],
+      "implementation_hashes": {
+        "python": "4a6f3bde9a739042",
+        "javascript": "9c359a2d508e83e0",
+        "go": "657de5a4253faca1",
+        "rust": "4e93477b5db47455",
+        "cpp": "5b097c744ea9cd9c",
+        "java": "de7daba9aaffacb1"
+      },
+      "tested_hashes": {
+        "python": "4a6f3bde9a739042",
+        "javascript": "9c359a2d508e83e0",
+        "go": "657de5a4253faca1",
+        "rust": "4e93477b5db47455",
+        "cpp": "5b097c744ea9cd9c",
+        "java": "de7daba9aaffacb1"
+      },
+      "available": true,
+      "code_refs": {
+        "python": [
+          "insertion_sort.done",
+          "insertion_sort.init",
+          "insertion_sort.loop.compare",
+          "insertion_sort.loop.insert",
+          "insertion_sort.loop.key",
+          "insertion_sort.loop.lock",
+          "insertion_sort.loop.outer",
+          "insertion_sort.loop.shift"
+        ],
+        "javascript": [
+          "insertion_sort.done",
+          "insertion_sort.init",
+          "insertion_sort.loop.compare",
+          "insertion_sort.loop.insert",
+          "insertion_sort.loop.key",
+          "insertion_sort.loop.lock",
+          "insertion_sort.loop.outer",
+          "insertion_sort.loop.shift"
+        ],
+        "go": [
+          "insertion_sort.done",
+          "insertion_sort.init",
+          "insertion_sort.loop.compare",
+          "insertion_sort.loop.insert",
+          "insertion_sort.loop.key",
+          "insertion_sort.loop.lock",
+          "insertion_sort.loop.outer",
+          "insertion_sort.loop.shift"
+        ],
+        "rust": [
+          "insertion_sort.done",
+          "insertion_sort.init",
+          "insertion_sort.loop.compare",
+          "insertion_sort.loop.insert",
+          "insertion_sort.loop.key",
+          "insertion_sort.loop.lock",
+          "insertion_sort.loop.outer",
+          "insertion_sort.loop.shift"
+        ],
+        "cpp": [
+          "insertion_sort.done",
+          "insertion_sort.init",
+          "insertion_sort.loop.compare",
+          "insertion_sort.loop.insert",
+          "insertion_sort.loop.key",
+          "insertion_sort.loop.lock",
+          "insertion_sort.loop.outer",
+          "insertion_sort.loop.shift"
+        ],
+        "java": [
+          "insertion_sort.done",
+          "insertion_sort.init",
+          "insertion_sort.loop.compare",
+          "insertion_sort.loop.insert",
+          "insertion_sort.loop.key",
+          "insertion_sort.loop.lock",
+          "insertion_sort.loop.outer",
+          "insertion_sort.loop.shift"
+        ]
+      }
+    },
+    {
+      "id": "counting_sort",
+      "name": "Counting Sort",
+      "category": "sorting",
+      "complexity": {
+        "best": "O(n + k)",
+        "average": "O(n + k)",
+        "worst": "O(n + k)",
+        "space": "O(n + k)",
+        "display": "O(n + k)"
+      },
+      "description": "Non-comparative integer sort using value-offset frequency prefix sums.",
+      "upstream": {
+        "source": "cp-algorithms-aux",
+        "article_path": "cp-algo/util/sort.hpp",
+        "symbol": "cp_algo::count_sort",
+        "note": "Adapted from cp-algorithms-aux count_sort with dynamic min-offset support for negative integers.",
+        "commit_sha": "7f62e65500566ec039dfdb7e6e3085ff6df6b655",
+        "repo_url": "https://github.com/cp-algorithms/cp-algorithms-aux",
+        "source_url": "https://github.com/cp-algorithms/cp-algorithms-aux/blob/7f62e65500566ec039dfdb7e6e3085ff6df6b655/cp-algo/util/sort.hpp",
+        "canonical_url": "https://github.com/cp-algorithms/cp-algorithms-aux/blob/7f62e65500566ec039dfdb7e6e3085ff6df6b655/cp-algo/util/sort.hpp",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "discovered": {
+          "id": "counting_sort",
+          "title": "Counting Sort",
+          "symbol": "cp_algo::count_sort",
+          "path": "cp-algo/util/sort.hpp",
+          "category": "sorting"
+        }
+      },
+      "implemented_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "tested_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "missing_languages": [],
+      "implementation_hashes": {
+        "python": "1eeffab3ad3b3120",
+        "javascript": "da1ae9dc0271b16a",
+        "go": "6ecec184f613a72a",
+        "rust": "328e4a399adb558a",
+        "cpp": "6482c9052e3c4577",
+        "java": "915a7eb7fbda8efb"
+      },
+      "tested_hashes": {
+        "python": "1eeffab3ad3b3120",
+        "javascript": "da1ae9dc0271b16a",
+        "go": "6ecec184f613a72a",
+        "rust": "328e4a399adb558a",
+        "cpp": "6482c9052e3c4577",
+        "java": "915a7eb7fbda8efb"
+      },
+      "available": true,
+      "code_refs": {
+        "python": [
+          "counting_sort.count",
+          "counting_sort.done",
+          "counting_sort.init",
+          "counting_sort.minmax",
+          "counting_sort.prefix_sum",
+          "counting_sort.write"
+        ],
+        "javascript": [
+          "counting_sort.count",
+          "counting_sort.done",
+          "counting_sort.init",
+          "counting_sort.minmax",
+          "counting_sort.prefix_sum",
+          "counting_sort.write"
+        ],
+        "go": [
+          "counting_sort.count",
+          "counting_sort.done",
+          "counting_sort.init",
+          "counting_sort.minmax",
+          "counting_sort.prefix_sum",
+          "counting_sort.write"
+        ],
+        "rust": [
+          "counting_sort.count",
+          "counting_sort.done",
+          "counting_sort.init",
+          "counting_sort.minmax",
+          "counting_sort.prefix_sum",
+          "counting_sort.write"
+        ],
+        "cpp": [
+          "counting_sort.count",
+          "counting_sort.done",
+          "counting_sort.init",
+          "counting_sort.minmax",
+          "counting_sort.prefix_sum",
+          "counting_sort.write"
+        ],
+        "java": [
+          "counting_sort.count",
+          "counting_sort.done",
+          "counting_sort.init",
+          "counting_sort.minmax",
+          "counting_sort.prefix_sum",
+          "counting_sort.write"
+        ]
+      }
+    },
+    {
+      "id": "radix_sort",
+      "name": "Radix Sort",
+      "category": "sorting",
+      "complexity": {
+        "best": "O(d \u00b7 (n + b))",
+        "average": "O(d \u00b7 (n + b))",
+        "worst": "O(d \u00b7 (n + b))",
+        "space": "O(n + b)",
+        "display": "O(d(n + b))"
+      },
+      "description": "LSD base-256 non-comparative integer sort supporting negative numbers via offset.",
+      "upstream": {
+        "source": "cp-algorithms-aux",
+        "article_path": "cp-algo/util/sort.hpp",
+        "symbol": "cp_algo::radix_sort",
+        "note": "Adapted from cp-algorithms-aux radix_sort.",
+        "commit_sha": "7f62e65500566ec039dfdb7e6e3085ff6df6b655",
+        "repo_url": "https://github.com/cp-algorithms/cp-algorithms-aux",
+        "source_url": "https://github.com/cp-algorithms/cp-algorithms-aux/blob/7f62e65500566ec039dfdb7e6e3085ff6df6b655/cp-algo/util/sort.hpp",
+        "canonical_url": "https://github.com/cp-algorithms/cp-algorithms-aux/blob/7f62e65500566ec039dfdb7e6e3085ff6df6b655/cp-algo/util/sort.hpp",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "discovered": {
+          "id": "radix_sort",
+          "title": "Radix Sort",
+          "symbol": "cp_algo::radix_sort",
+          "path": "cp-algo/util/sort.hpp",
+          "category": "sorting"
+        }
+      },
+      "implemented_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "tested_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "missing_languages": [],
+      "implementation_hashes": {
+        "python": "756aa331e828c0fa",
+        "javascript": "9388ae0f24f00e47",
+        "go": "9c735b2e58939666",
+        "rust": "9165d42356201522",
+        "cpp": "d3a46ae03eb5e78e",
+        "java": "dbcd928cdb57f92c"
+      },
+      "tested_hashes": {
+        "python": "756aa331e828c0fa",
+        "javascript": "9388ae0f24f00e47",
+        "go": "9c735b2e58939666",
+        "rust": "9165d42356201522",
+        "cpp": "d3a46ae03eb5e78e",
+        "java": "dbcd928cdb57f92c"
+      },
+      "available": true,
+      "code_refs": {
+        "python": [
+          "radix_sort.done",
+          "radix_sort.init",
+          "radix_sort.pass.bucket",
+          "radix_sort.pass.prefix",
+          "radix_sort.pass.write"
+        ],
+        "javascript": [
+          "radix_sort.done",
+          "radix_sort.init",
+          "radix_sort.pass.bucket",
+          "radix_sort.pass.prefix",
+          "radix_sort.pass.write"
+        ],
+        "go": [
+          "radix_sort.done",
+          "radix_sort.init",
+          "radix_sort.pass.bucket",
+          "radix_sort.pass.prefix",
+          "radix_sort.pass.write"
+        ],
+        "rust": [
+          "radix_sort.done",
+          "radix_sort.init",
+          "radix_sort.pass.bucket",
+          "radix_sort.pass.prefix",
+          "radix_sort.pass.write"
+        ],
+        "cpp": [
+          "radix_sort.done",
+          "radix_sort.init",
+          "radix_sort.pass.bucket",
+          "radix_sort.pass.prefix",
+          "radix_sort.pass.write"
+        ],
+        "java": [
+          "radix_sort.done",
+          "radix_sort.init",
+          "radix_sort.pass.bucket",
+          "radix_sort.pass.prefix",
+          "radix_sort.pass.write"
+        ]
+      }
+    },
+    {
+      "id": "binary_search",
+      "name": "Binary Search",
+      "category": "searching",
+      "complexity": {
+        "best": "O(1)",
+        "average": "O(log n)",
+        "worst": "O(log n)",
+        "space": "O(1)",
+        "display": "O(log n)"
+      },
+      "description": "Half-interval lower-bound binary search returning the first index matching target or -1.",
+      "upstream": {
+        "source": "cp-algorithms",
+        "article_path": "src/num_methods/binary_search.md",
+        "note": "Derived from CP-Algorithms Binary Search article.",
+        "commit_sha": "3af1e58783bb301fe811928bef857575560320b2",
+        "repo_url": "https://github.com/cp-algorithms/cp-algorithms",
+        "source_url": "https://github.com/cp-algorithms/cp-algorithms/blob/3af1e58783bb301fe811928bef857575560320b2/src/num_methods/binary_search.md",
+        "canonical_url": "https://cp-algorithms.com/num_methods/binary_search.html",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "metadata": {
+          "markdown_title": "Binary search",
+          "complexity_mentions": [
+            "$O((N+K)\\log N \\log K)$",
+            "$O(1)$",
+            "$O(K \\log K)$",
+            "$O(N \\cdot K \\log K)$",
+            "$O(Q \\cdot \\log(range) \\cdot T_{check})$",
+            "$O(\\log K)$"
+          ]
+        }
+      },
+      "implemented_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "tested_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "missing_languages": [],
+      "implementation_hashes": {
+        "python": "6325f0f49734e6f7",
+        "javascript": "c4ecd38a049cc465",
+        "go": "2153d39c15b01277",
+        "rust": "009a0a3933d02cc2",
+        "cpp": "59f80252a0c44408",
+        "java": "36aa2591d150a5e9"
+      },
+      "tested_hashes": {
+        "python": "6325f0f49734e6f7",
+        "javascript": "c4ecd38a049cc465",
+        "go": "2153d39c15b01277",
+        "rust": "009a0a3933d02cc2",
+        "cpp": "59f80252a0c44408",
+        "java": "36aa2591d150a5e9"
+      },
+      "available": true,
+      "code_refs": {
+        "python": [
+          "binary_search.check",
+          "binary_search.done",
+          "binary_search.found",
+          "binary_search.init",
+          "binary_search.loop.compare",
+          "binary_search.loop.left",
+          "binary_search.loop.range",
+          "binary_search.loop.right",
+          "binary_search.not_found"
+        ],
+        "javascript": [
+          "binary_search.check",
+          "binary_search.done",
+          "binary_search.found",
+          "binary_search.init",
+          "binary_search.loop.compare",
+          "binary_search.loop.left",
+          "binary_search.loop.range",
+          "binary_search.loop.right",
+          "binary_search.not_found"
+        ],
+        "go": [
+          "binary_search.check",
+          "binary_search.done",
+          "binary_search.found",
+          "binary_search.init",
+          "binary_search.loop.compare",
+          "binary_search.loop.left",
+          "binary_search.loop.range",
+          "binary_search.loop.right",
+          "binary_search.not_found"
+        ],
+        "rust": [
+          "binary_search.check",
+          "binary_search.done",
+          "binary_search.found",
+          "binary_search.init",
+          "binary_search.loop.compare",
+          "binary_search.loop.left",
+          "binary_search.loop.range",
+          "binary_search.loop.right",
+          "binary_search.not_found"
+        ],
+        "cpp": [
+          "binary_search.check",
+          "binary_search.done",
+          "binary_search.found",
+          "binary_search.init",
+          "binary_search.loop.compare",
+          "binary_search.loop.left",
+          "binary_search.loop.range",
+          "binary_search.loop.right",
+          "binary_search.not_found"
+        ],
+        "java": [
+          "binary_search.check",
+          "binary_search.done",
+          "binary_search.found",
+          "binary_search.init",
+          "binary_search.loop.compare",
+          "binary_search.loop.left",
+          "binary_search.loop.range",
+          "binary_search.loop.right",
+          "binary_search.not_found"
+        ]
+      }
+    },
+    {
+      "id": "ternary_search",
+      "name": "Ternary Search",
+      "category": "searching",
+      "complexity": {
+        "best": "O(1)",
+        "average": "O(log\u2083 n)",
+        "worst": "O(log\u2083 n)",
+        "space": "O(1)",
+        "display": "O(log n)"
+      },
+      "description": "Three-way interval-splitting search over sorted arrays returning the first matching index or -1.",
+      "upstream": {
+        "source": "cp-algorithms",
+        "article_path": "src/num_methods/ternary_search.md",
+        "note": "Derived from CP-Algorithms Ternary Search interval-splitting method adapted for discrete sorted lookup.",
+        "commit_sha": "3af1e58783bb301fe811928bef857575560320b2",
+        "repo_url": "https://github.com/cp-algorithms/cp-algorithms",
+        "source_url": "https://github.com/cp-algorithms/cp-algorithms/blob/3af1e58783bb301fe811928bef857575560320b2/src/num_methods/ternary_search.md",
+        "canonical_url": "https://cp-algorithms.com/num_methods/ternary_search.html",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "metadata": {
+          "markdown_title": "Ternary Search",
+          "complexity_mentions": []
+        }
+      },
+      "implemented_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "tested_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "missing_languages": [],
+      "implementation_hashes": {
+        "python": "feb9b0395174085b",
+        "javascript": "b9155bf4a95393ca",
+        "go": "0afa6bdc45af0c46",
+        "rust": "9237940c977615b9",
+        "cpp": "bbcc50ed4a32ba53",
+        "java": "b98af571d3308823"
+      },
+      "tested_hashes": {
+        "python": "feb9b0395174085b",
+        "javascript": "b9155bf4a95393ca",
+        "go": "0afa6bdc45af0c46",
+        "rust": "9237940c977615b9",
+        "cpp": "bbcc50ed4a32ba53",
+        "java": "b98af571d3308823"
+      },
+      "available": true,
+      "code_refs": {
+        "python": [
+          "ternary_search.done",
+          "ternary_search.found",
+          "ternary_search.init",
+          "ternary_search.loop.compare_left",
+          "ternary_search.loop.compare_right",
+          "ternary_search.loop.narrow_left",
+          "ternary_search.loop.narrow_mid",
+          "ternary_search.loop.narrow_right",
+          "ternary_search.loop.range",
+          "ternary_search.not_found"
+        ],
+        "javascript": [
+          "ternary_search.done",
+          "ternary_search.found",
+          "ternary_search.init",
+          "ternary_search.loop.compare_left",
+          "ternary_search.loop.compare_right",
+          "ternary_search.loop.narrow_left",
+          "ternary_search.loop.narrow_mid",
+          "ternary_search.loop.narrow_right",
+          "ternary_search.loop.range",
+          "ternary_search.not_found"
+        ],
+        "go": [
+          "ternary_search.done",
+          "ternary_search.found",
+          "ternary_search.init",
+          "ternary_search.loop.compare_left",
+          "ternary_search.loop.compare_right",
+          "ternary_search.loop.narrow_left",
+          "ternary_search.loop.narrow_mid",
+          "ternary_search.loop.narrow_right",
+          "ternary_search.loop.range",
+          "ternary_search.not_found"
+        ],
+        "rust": [
+          "ternary_search.done",
+          "ternary_search.found",
+          "ternary_search.init",
+          "ternary_search.loop.compare_left",
+          "ternary_search.loop.compare_right",
+          "ternary_search.loop.narrow_left",
+          "ternary_search.loop.narrow_mid",
+          "ternary_search.loop.narrow_right",
+          "ternary_search.loop.range",
+          "ternary_search.not_found"
+        ],
+        "cpp": [
+          "ternary_search.done",
+          "ternary_search.found",
+          "ternary_search.init",
+          "ternary_search.loop.compare_left",
+          "ternary_search.loop.compare_right",
+          "ternary_search.loop.narrow_left",
+          "ternary_search.loop.narrow_mid",
+          "ternary_search.loop.narrow_right",
+          "ternary_search.loop.range",
+          "ternary_search.not_found"
+        ],
+        "java": [
+          "ternary_search.done",
+          "ternary_search.found",
+          "ternary_search.init",
+          "ternary_search.loop.compare_left",
+          "ternary_search.loop.compare_right",
+          "ternary_search.loop.narrow_left",
+          "ternary_search.loop.narrow_mid",
+          "ternary_search.loop.narrow_right",
+          "ternary_search.loop.range",
+          "ternary_search.not_found"
+        ]
+      }
+    },
+    {
+      "id": "linear_search",
+      "name": "Linear Search",
+      "category": "searching",
+      "complexity": {
+        "best": "O(1)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "display": "O(n)"
+      },
+      "description": "Sequential scan returning the first index matching target or -1.",
+      "upstream": {
+        "source": "cp-algorithms",
+        "article_path": "src/num_methods/binary_search.md",
+        "note": "Referenced in CP-Algorithms Binary Search as the O(n) baseline.",
+        "commit_sha": "3af1e58783bb301fe811928bef857575560320b2",
+        "repo_url": "https://github.com/cp-algorithms/cp-algorithms",
+        "source_url": "https://github.com/cp-algorithms/cp-algorithms/blob/3af1e58783bb301fe811928bef857575560320b2/src/num_methods/binary_search.md",
+        "canonical_url": "https://cp-algorithms.com/num_methods/binary_search.html",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "metadata": {
+          "markdown_title": "Binary search",
+          "complexity_mentions": [
+            "$O((N+K)\\log N \\log K)$",
+            "$O(1)$",
+            "$O(K \\log K)$",
+            "$O(N \\cdot K \\log K)$",
+            "$O(Q \\cdot \\log(range) \\cdot T_{check})$",
+            "$O(\\log K)$"
+          ]
+        }
+      },
+      "implemented_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "tested_languages": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "cpp",
+        "java"
+      ],
+      "missing_languages": [],
+      "implementation_hashes": {
+        "python": "79373cc56a46a729",
+        "javascript": "985b28ba695d999e",
+        "go": "dd6969a6b7ac4436",
+        "rust": "e39a73b0d00ba9dc",
+        "cpp": "b87db0f6067750fc",
+        "java": "acd18f1d0fca14b9"
+      },
+      "tested_hashes": {
+        "python": "79373cc56a46a729",
+        "javascript": "985b28ba695d999e",
+        "go": "dd6969a6b7ac4436",
+        "rust": "e39a73b0d00ba9dc",
+        "cpp": "b87db0f6067750fc",
+        "java": "acd18f1d0fca14b9"
+      },
+      "available": true,
+      "code_refs": {
+        "python": [
+          "linear_search.done",
+          "linear_search.found",
+          "linear_search.init",
+          "linear_search.loop.compare",
+          "linear_search.not_found"
+        ],
+        "javascript": [
+          "linear_search.done",
+          "linear_search.found",
+          "linear_search.init",
+          "linear_search.loop.compare",
+          "linear_search.not_found"
+        ],
+        "go": [
+          "linear_search.done",
+          "linear_search.found",
+          "linear_search.init",
+          "linear_search.loop.compare",
+          "linear_search.not_found"
+        ],
+        "rust": [
+          "linear_search.done",
+          "linear_search.found",
+          "linear_search.init",
+          "linear_search.loop.compare",
+          "linear_search.not_found"
+        ],
+        "cpp": [
+          "linear_search.done",
+          "linear_search.found",
+          "linear_search.init",
+          "linear_search.loop.compare",
+          "linear_search.not_found"
+        ],
+        "java": [
+          "linear_search.done",
+          "linear_search.found",
+          "linear_search.init",
+          "linear_search.loop.compare",
+          "linear_search.not_found"
+        ]
+      }
+    }
+  ]
+}

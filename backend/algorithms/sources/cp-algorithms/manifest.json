@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "synced_at": "2026-12-12T15:02:58+00:00",
+  "categories": [
+    "sorting",
+    "searching"
+  ],
+  "sources": {
+    "cp-algorithms": {
+      "repo_url": "https://github.com/cp-algorithms/cp-algorithms",
+      "commit_sha": "3af1e58783bb301fe811928bef857575560320b2",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "discovered_articles": [
+        {
+          "title": "Binary Search",
+          "path": "src/num_methods/binary_search.md",
+          "section": "Numerical Methods / Search",
+          "category": "searching",
+          "site_url": "https://cp-algorithms.com/num_methods/binary_search.html"
+        },
+        {
+          "title": "Ternary Search",
+          "path": "src/num_methods/ternary_search.md",
+          "section": "Numerical Methods / Search",
+          "category": "searching",
+          "site_url": "https://cp-algorithms.com/num_methods/ternary_search.html"
+        },
+        {
+          "title": "Newton's method for finding roots",
+          "path": "src/num_methods/roots_newton.md",
+          "section": "Numerical Methods / Search",
+          "category": "searching",
+          "site_url": "https://cp-algorithms.com/num_methods/roots_newton.html"
+        },
+        {
+          "title": "Simulated Annealing",
+          "path": "src/num_methods/simulated_annealing.md",
+          "section": "Numerical Methods / Search",
+          "category": "searching",
+          "site_url": "https://cp-algorithms.com/num_methods/simulated_annealing.html"
+        },
+        {
+          "title": "K-th order statistic in O(N)",
+          "path": "src/sequences/k-th.md",
+          "section": "Miscellaneous / Sequences",
+          "category": "sorting",
+          "site_url": "https://cp-algorithms.com/sequences/k-th.html"
+        }
+      ]
+    },
+    "cp-algorithms-aux": {
+      "repo_url": "https://github.com/cp-algorithms/cp-algorithms-aux",
+      "commit_sha": "7f62e65500566ec039dfdb7e6e3085ff6df6b655",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "discovered_symbols": [
+        {
+          "id": "counting_sort",
+          "title": "Counting Sort",
+          "symbol": "cp_algo::count_sort",
+          "path": "cp-algo/util/sort.hpp",
+          "category": "sorting"
+        },
+        {
+          "id": "radix_sort",
+          "title": "Radix Sort",
+          "symbol": "cp_algo::radix_sort",
+          "path": "cp-algo/util/sort.hpp",
+          "category": "sorting"
+        }
+      ]
+    }
+  }
+}
