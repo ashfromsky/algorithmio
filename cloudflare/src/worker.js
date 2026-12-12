@@ -392,9 +392,42 @@ async function ensureShareTable(db) {
     .run()
 }
 
+async function proxyToBackend(request, env, url) {
+  const baseUrl = String(env.BACKEND_URL || '').replace(/\/+$/, '')
+  const targetUrl = `${baseUrl}${url.pathname}${url.search}`
+  const headers = new Headers(request.headers)
+  headers.set('X-Forwarded-Host', url.host)
+  headers.set('X-Forwarded-Proto', url.protocol.replace(':', ''))
+  headers.delete('host')
+
+  const init = {
+    method: request.method,
+    headers,
+    redirect: 'manual',
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    init.body = request.body
+  }
+
+  try {
+    return await fetch(targetUrl, init)
+  } catch (err) {
+    return jsonResponse(
+      {
+        detail: `Backend upstream unreachable: ${err instanceof Error ? err.message : String(err)}`,
+      },
+      502,
+    )
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
+
+    if (url.pathname.startsWith('/api/') && env.BACKEND_URL) {
+      return proxyToBackend(request, env, url)
+    }
 
     if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
       return new Response(null, { status: 204, headers: CORS_HEADERS })

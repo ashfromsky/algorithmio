@@ -12,7 +12,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 IMPL_DIR = REPO_ROOT / "backend" / "algorithms" / "implementations" / "python"
 sys.path.insert(0, str(IMPL_DIR))
 
-from algorithms import SEARCH_ALGORITHMS, SORT_ALGORITHMS  # noqa: E402
+from algorithms import SEARCH_ALGORITHMS, SORT_ALGORITHMS
 
 
 def _noop_emit(_op: str, _ref: str, _indices: list[int], _val: int | None) -> None:

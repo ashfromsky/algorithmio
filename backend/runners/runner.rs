@@ -6,6 +6,7 @@ use std::io::{self, Read, Write};
 use std::time::Instant;
 
 #[derive(Clone, Debug)]
+#[allow(dead_code)]
 enum JsonVal {
     Null,
     Bool(bool),

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 TraceCallback = Callable[[str, str, list[int], int | None], None]
 
