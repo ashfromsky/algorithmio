@@ -89,5 +89,5 @@ make dev-front         # Vite dev server на :5173
 
 ## Ліцензія
 
-Код проєкту поширюється за ліцензією **Affero General Public License v2.0 (AGPL-2.0)** — деталі у файлі [LICENSE](LICENSE).  
+Код проєкту поширюється за ліцензією **Apache License v2.0** — деталі у файлі [LICENSE](LICENSE).  
 Довідкові матеріали та структури, адаптовані з [CP-Algorithms](https://cp-algorithms.com), використовуються згідно з [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (див. [ATTRIBUTION.md](backend/algorithms/sources/cp-algorithms/ATTRIBUTION.md)).
