@@ -1,44 +1,91 @@
 # Algorithmio
 
-Algorithmio is a multi-language algorithm execution, source-aware tracing, and benchmarking platform supporting **Sorting** and **Searching** algorithms across **Python, JavaScript (Node.js), Go, Rust, C++, and Java**.
+**Багатомовна платформа для покрокового трасування та бенчмаркінгу алгоритмів.**  
+Виконує реальний код на **Python, JavaScript, Go, Rust, C++ та Java** через єдиний ізольований протокол, прив’язує кожен крок до рядка вихідного коду та вимірює продуктивність без інструментального шуму.
 
-## Architecture
+---
 
-- **Algorithm Catalog (`backend/algorithms/`)**:
-  - `catalog.json` and `sources/cp-algorithms/` store metadata, complexity estimates, upstream commit SHAs, URLs, and **CC BY-SA 4.0** attribution synchronized from `cp-algorithms` and `cp-algorithms-aux` via `make sync-algorithms` (no runtime network calls).
-  - `implementations/{python,javascript,go,rust,cpp,java}/` holds one unified source file per language with `@algo:start` / `@algo:end` and `@ref:` markers for automatic code extraction and `code_ref` → line-number mapping.
-  - Algorithms are only marked `available: true` once implemented and verified by conformance tests across all 6 languages.
-- **Unified Execution Engine (`backend/runners/`, `backend/app/services/executor.py`)**:
-  - Single JSON stdin/stdout protocol separating instrumented **Trace Pass** (`N <= 60`) and uninstrumented **Benchmark Pass** (`N in [100, 250, 500, 1000, 2000, 3000]`, 5 runs/size, JIT warm-up for Java & Node.js).
-  - Go, Rust, C++, and Java runners are pre-compiled ahead of time (`make build-runners` and in `infra/Dockerfile.backend`).
-  - Async execution via `asyncio.create_subprocess_exec`, `asyncio.gather`, concurrency semaphore, timeouts, and strict input validation.
-- **Backend & Persistence (`backend/app/`)**:
-  - FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL, Granian, Pydantic v2.
-  - Two core tables: `users` and `comparisons` (with `user_id, created_at DESC` index).
-  - GitHub OAuth via `httpx` + `PyJWT` (`HttpOnly` JWT session cookie & CSRF `state`), public Share links (`/?c=<id>`), and latest-10 user history.
-- **Frontend (`frontend/`)**:
-  - React + TypeScript + Zustand + Recharts + Tailwind CSS.
-  - Split-screen trace with 6-language switching, real source code & `code_ref` line highlighting, Algorithm Benchmark & 6-Language Benchmark modes, search scenarios (`found` / `not_found`), Share, and GitHub profile history.
+## Можливості
 
-## Requirements
+- **6 мов виконання** — єдина бібліотека алгоритмів на Python, Node.js, Go, Rust, C++ та Java з попередньою компіляцією нативних ранерів.
+- **Source-aware Trace (`N ≤ 60`)** — відображення справжнього коду, автоматичне визначення рядка за `code_ref` (наприклад, `quicksort.partition.swap`) та покроковий відладчик.
+- **Чистий Benchmark (`N = 100–3 000`)** — 5 прогонів на кожен розмір, прогрів JIT для Java та JS, два режими: порівняння **алгоритмів** або **усіх 6 мов** (`Min / Avg / Max`, `Ops/s`, порівняння та обміни).
+- **Каталог CP-Algorithms** — автоматична синхронізація категорій `Sorting` та `Searching` із збереженням SHA, посилань та атрибуції CC BY-SA 4.0.
+- **GitHub OAuth та Share** — вхід через GitHub (`HttpOnly` JWT), публічні посилання `/?c=<id>` для гостей та історія останніх 10 порівнянь у профілі.
 
-- Python 3.12+, `uv`
-- Node.js 22+, `pnpm`
-- Go 1.22+, Rust (`rustc`), `g++` (C++20), Java 17+ (`javac` / `java`)
-- Docker Compose (for local PostgreSQL)
+---
 
-## Local Development
+## Інтерфейс
 
-1. Copy `.env.example` to `.env` and fill in `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` / `JWT_SECRET` if using GitHub OAuth locally.
-2. Start PostgreSQL: `make infra-up`
-3. Run database migrations: `make migrate`
-4. Pre-compile native runners: `make build-runners`
-5. Start the API: `make dev-back`
-6. In another terminal, start the frontend: `make dev-front`
+### Покрокове трасування
 
-## Commands
+![Покрокове трасування алгоритмів у Algorithmio](docs/screenshots/trace.png)
 
-- `make sync-algorithms` — refresh `backend/algorithms/catalog.json` and `backend/algorithms/sources/cp-algorithms/` from upstream CP-Algorithms.
-- `make build-runners` — compile Go, Rust, C++, and Java runners into `backend/runners/bin/`.
-- `make contracts` — export `contracts/openapi.json` and regenerate `frontend/src/api/schema.d.ts`.
-- `make test` — run conformance, executor, OAuth, persistence, and benchmark tests.
+### Бенчмарк 6 мов
+
+![Бенчмарк продуктивності на Python, JavaScript, Go, Rust, C++ та Java](docs/screenshots/benchmark.png)
+
+---
+
+## Підтримувані алгоритми
+
+| Категорія | Алгоритми | Складність |
+| :--- | :--- | :--- |
+| **Sorting** | Quick Sort, Bubble Sort, Merge Sort, Insertion Sort, Counting Sort, Radix Sort | `O(n log n)` / `O(n²)` / `O(n + k)` |
+| **Searching** | Binary Search, Ternary Search, Linear Search *(сценарії `found` / `not_found`)* | `O(log n)` / `O(n)` |
+
+> Алгоритм стає доступним у платформі лише після реалізації та проходження conformance-тестів на всіх 6 мовах.
+
+---
+
+## Архітектура
+
+```text
+backend/
+├── algorithms/
+│   ├── catalog.json                  # Метадані, хеші перевірених реалізацій
+│   ├── sources/cp-algorithms/        # Маніфест та атрибуція CC BY-SA 4.0
+│   └── implementations/<lang>/       # Один файл на мову з маркерами @algo / @ref
+├── runners/                          # Єдиний JSON stdin/stdout протокол + build.sh
+└── app/                              # FastAPI, SQLAlchemy 2.0, Alembic, OAuth, Executor
+frontend/                             # React 19, TypeScript, Zustand, Recharts, Tailwind
+contracts/                            # OpenAPI схема та згенеровані TS-типи
+```
+
+---
+
+## Швидкий старт
+
+### Вимоги
+
+- Python `3.12+` та `uv`
+- Node.js `22+` та `pnpm`
+- `go`, `rustc`, `g++`, `javac` / `java`
+- Docker Compose (для PostgreSQL)
+
+### Локальний запуск
+
+```sh
+cp .env.example .env
+make infra-up          # запуск PostgreSQL
+make migrate           # міграції Alembic (users, comparisons)
+make build-runners     # компіляція Go, Rust, C++, Java ранерів
+make dev-back          # FastAPI + Granian на :8000
+make dev-front         # Vite dev server на :5173
+```
+
+### Корисні команди
+
+| Команда | Призначення |
+| :--- | :--- |
+| `make sync-algorithms` | Оновлення каталогу з `cp-algorithms` та `cp-algorithms-aux` |
+| `make build-runners` | Збірка нативних ранерів у `backend/runners/bin/` |
+| `make contracts` | Експорт `contracts/openapi.json` та генерація `schema.d.ts` |
+| `make test` | Conformance-тести (6 мов), Executor, OAuth, Share та Benchmark |
+
+---
+
+## Ліцензія
+
+Код проєкту поширюється за ліцензією **Affero General Public License v2.0 (AGPL-2.0)** — деталі у файлі [LICENSE](LICENSE).  
+Довідкові матеріали та структури, адаптовані з [CP-Algorithms](https://cp-algorithms.com), використовуються згідно з [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (див. [ATTRIBUTION.md](backend/algorithms/sources/cp-algorithms/ATTRIBUTION.md)).
