@@ -55,6 +55,7 @@ dist/
 .pnpm-store/
 
 backend/bin/
+backend/runners/bin/
 *.exe
 *.out
 
