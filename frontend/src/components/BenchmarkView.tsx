@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import {
   CartesianGrid,
   Line,
@@ -11,49 +10,58 @@ import {
 
 import { getTranslations } from '../i18n/translations'
 import { useAlgorithmStore } from '../store'
-import type { Locale, ScaleMode } from '../types/algorithm'
+import type { BenchmarkMode, BenchmarkPoint, LanguageId, Locale, ScaleMode } from '../types/algorithm'
 import { ParamsBar } from './ParamsBar'
 
-interface ChartPoint {
-  n: number
-  quickMs: number
-  bubbleMs: number
+interface SeriesMeta {
+  key: string
+  label: string
+  stroke: string
+  dashed?: boolean
 }
+
+const SERIES_COLORS = ['#FFFFFF', '#A1A1AA', '#60A5FA', '#34D399', '#FBBF24', '#F472B6']
 
 interface TooltipProps {
   active?: boolean
-  payload?: { payload?: ChartPoint }[]
+  payload?: { payload?: Record<string, number> }[]
   locale: Locale
+  series: SeriesMeta[]
 }
 
-function ChartTooltip({ active, payload, locale }: TooltipProps) {
+function ChartTooltip({ active, payload, locale, series }: TooltipProps) {
   if (!active || !payload?.length) return null
   const point = payload[0]?.payload
   if (!point) return null
 
   const t = getTranslations(locale).benchmark
   const numberLocale = locale === 'uk' ? 'uk-UA' : 'en-US'
-  const speedup = (point.bubbleMs / point.quickMs).toFixed(1)
 
   return (
-    <div className="min-w-[184px] rounded-lg border border-[#27272A] bg-[#111113] px-3 py-2.5 text-[12px] tabular-nums">
+    <div className="min-w-[200px] rounded-lg border border-[#27272A] bg-[#111113] px-3 py-2.5 text-[12px] tabular-nums">
       <div className="flex items-center justify-between border-b border-[#1F1F23] pb-1.5 text-[#A1A1AA]">
-        <span>N = {point.n.toLocaleString(numberLocale)}</span>
-        <span className="font-medium text-white">{speedup}×</span>
+        <span>N = {Number(point.n).toLocaleString(numberLocale)}</span>
       </div>
       <div className="mt-2 space-y-1">
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[#E4E4E7]">Quick Sort</span>
-          <span className="font-medium text-white">
-            {point.quickMs.toFixed(2)} {t.ms}
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[#A1A1AA]">Bubble Sort</span>
-          <span className="text-[#A1A1AA]">
-            {point.bubbleMs.toFixed(2)} {t.ms}
-          </span>
-        </div>
+        {series.map((s) => {
+          const val = point[s.key]
+          if (val === undefined) return null
+          return (
+            <div key={s.key} className="flex items-center justify-between gap-4">
+              <span className="flex items-center gap-1.5 text-[#E4E4E7]">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{ backgroundColor: s.stroke }}
+                />
+                {s.label}
+              </span>
+              <span className="font-medium text-white">
+                {val.toFixed(4)} {t.ms}
+              </span>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
@@ -61,12 +69,18 @@ function ChartTooltip({ active, payload, locale }: TooltipProps) {
 
 export function BenchmarkView() {
   const locale = useAlgorithmStore((s) => s.locale)
+  const catalog = useAlgorithmStore((s) => s.catalog)
+  const category = useAlgorithmStore((s) => s.category)
   const benchmarks = useAlgorithmStore((s) => s.benchmarks)
-  const leftRun = useAlgorithmStore((s) => s.leftRun)
-  const rightRun = useAlgorithmStore((s) => s.rightRun)
-  const arraySize = useAlgorithmStore((s) => s.arraySize)
+  const benchmarkMode = useAlgorithmStore((s) => s.benchmarkMode)
+  const benchmarkLanguage = useAlgorithmStore((s) => s.benchmarkLanguage)
+  const benchmarkAlgorithm = useAlgorithmStore((s) => s.benchmarkAlgorithm)
   const scaleMode = useAlgorithmStore((s) => s.scaleMode)
+
   const setScaleMode = useAlgorithmStore((s) => s.setScaleMode)
+  const setBenchmarkMode = useAlgorithmStore((s) => s.setBenchmarkMode)
+  const setBenchmarkLanguage = useAlgorithmStore((s) => s.setBenchmarkLanguage)
+  const setBenchmarkAlgorithm = useAlgorithmStore((s) => s.setBenchmarkAlgorithm)
 
   const t = getTranslations(locale).benchmark
   const numberLocale = locale === 'uk' ? 'uk-UA' : 'en-US'
@@ -76,28 +90,66 @@ export function BenchmarkView() {
     { id: 'log', label: t.log },
   ]
 
-  const bySize = new Map<number, ChartPoint>()
-  for (const point of benchmarks) {
-    const entry = bySize.get(point.input_size) ?? { n: point.input_size, quickMs: 0, bubbleMs: 0 }
-    if (point.algorithm === 'quicksort') entry.quickMs = point.duration_ms
-    if (point.algorithm === 'bubble_sort') entry.bubbleMs = point.duration_ms
-    bySize.set(point.input_size, entry)
+  const modes: { id: BenchmarkMode; label: string }[] = [
+    { id: 'algorithm', label: t.algorithmMode },
+    { id: 'language', label: t.languageMode },
+  ]
+
+  const availableAlgorithms = (catalog?.algorithms ?? []).filter(
+    (a) => a.available && a.category === category,
+  )
+  const languages = catalog?.languages ?? [
+    { id: 'python', label: 'Python', filename: 'algorithms.py' },
+    { id: 'javascript', label: 'JavaScript', filename: 'algorithms.mjs' },
+    { id: 'go', label: 'Go', filename: 'algorithms.go' },
+    { id: 'rust', label: 'Rust', filename: 'algorithms.rs' },
+    { id: 'cpp', label: 'C++', filename: 'algorithms.cpp' },
+    { id: 'java', label: 'Java', filename: 'Algorithms.java' },
+  ]
+
+  // Build dynamic series list from returned benchmarks
+  const seriesOrder: string[] = []
+  const bySeriesLatest = new Map<string, BenchmarkPoint>()
+  const bySize = new Map<number, Record<string, number>>()
+
+  for (const pt of benchmarks) {
+    const key = benchmarkMode === 'language' ? pt.language : pt.algorithm
+    if (!seriesOrder.includes(key)) seriesOrder.push(key)
+
+    const prevLatest = bySeriesLatest.get(key)
+    if (!prevLatest || pt.input_size >= prevLatest.input_size) {
+      bySeriesLatest.set(key, pt)
+    }
+
+    const row = bySize.get(pt.input_size) ?? { n: pt.input_size }
+    row[key] = Math.max(0.0001, pt.avg_ms)
+    bySize.set(pt.input_size, row)
   }
 
-  const chartData = Array.from(bySize.values()).sort((a, b) => a.n - b.n)
-  const maxPoint = chartData[chartData.length - 1]
-  const speedup = maxPoint ? (maxPoint.bubbleMs / maxPoint.quickMs).toFixed(1) : '1.0'
-  const stepReduction = (
-    ((leftRun.result.trace.length - rightRun.result.trace.length) /
-      Math.max(1, rightRun.result.trace.length)) *
-    100
-  ).toFixed(1)
+  const labelForKey = (key: string): string => {
+    if (benchmarkMode === 'language') {
+      return languages.find((l) => l.id === key)?.label ?? key
+    }
+    return catalog?.algorithms.find((a) => a.id === key)?.name ?? key
+  }
 
-  const tableStyle = {
-    '--label-2': '"Quick Sort · Go"',
-    '--label-3': '"Bubble Sort · Python"',
-    '--label-4': `"${t.delta}"`,
-  } as CSSProperties
+  const series: SeriesMeta[] = seriesOrder.map((key, idx) => ({
+    key,
+    label: labelForKey(key),
+    stroke: SERIES_COLORS[idx % SERIES_COLORS.length],
+    dashed: idx === 1 && seriesOrder.length === 2,
+  }))
+
+  const chartData = Array.from(bySize.values()).sort((a, b) => a.n - b.n)
+  const maxSize = chartData.length > 0 ? chartData[chartData.length - 1].n : 3000
+
+  const latestRows = series
+    .map((s) => ({
+      series: s,
+      point: bySeriesLatest.get(s.key),
+    }))
+    .filter((r): r is { series: SeriesMeta; point: BenchmarkPoint } => Boolean(r.point))
+    .sort((a, b) => a.point.avg_ms - b.point.avg_ms)
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -110,6 +162,88 @@ export function BenchmarkView() {
 
       <ParamsBar />
 
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F1F23] bg-[#0C0C0D] px-3.5 py-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <div
+            role="group"
+            aria-label={t.modeLabel}
+            className="flex items-center gap-0.5 rounded-lg border border-[#1F1F23] bg-[#070708] p-0.5"
+          >
+            {modes.map((m) => {
+              const active = benchmarkMode === m.id
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setBenchmarkMode(m.id)}
+                  className={`rounded-md px-3 py-1 text-[12px] font-medium transition-colors ${
+                    active ? 'bg-[#1C1C21] text-white' : 'text-[#A1A1AA] hover:text-white'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              )
+            })}
+          </div>
+
+          {benchmarkMode === 'algorithm' ? (
+            <label className="flex items-center gap-2 text-[12px] text-[#71717A]">
+              <span>{t.languageLabel}</span>
+              <select
+                value={benchmarkLanguage}
+                onChange={(e) => setBenchmarkLanguage(e.target.value as LanguageId)}
+                className="h-7 rounded-md border border-[#242429] bg-[#111113] px-2 text-[12px] font-medium text-white"
+              >
+                {languages.map((lang) => (
+                  <option key={lang.id} value={lang.id}>
+                    {lang.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <label className="flex items-center gap-2 text-[12px] text-[#71717A]">
+              <span>{t.algorithmLabel}</span>
+              <select
+                value={benchmarkAlgorithm}
+                onChange={(e) => setBenchmarkAlgorithm(e.target.value)}
+                className="h-7 rounded-md border border-[#242429] bg-[#111113] px-2 text-[12px] font-medium text-white"
+              >
+                {availableAlgorithms.map((algo) => (
+                  <option key={algo.id} value={algo.id}>
+                    {algo.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+
+        <div
+          role="group"
+          aria-label={t.scaleLabel}
+          className="flex items-center gap-0.5 rounded-lg border border-[#1F1F23] bg-[#070708] p-0.5"
+        >
+          {scaleModes.map((mode) => {
+            const active = scaleMode === mode.id
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setScaleMode(mode.id)}
+                className={`rounded-md px-3 py-1 text-[12px] font-medium transition-colors ${
+                  active ? 'bg-[#1C1C21] text-white' : 'text-[#A1A1AA] hover:text-white'
+                }`}
+              >
+                {mode.label}
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
       <section className="rounded-xl border border-[#1F1F23] bg-[#0C0C0D] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-baseline gap-2">
@@ -119,50 +253,21 @@ export function BenchmarkView() {
             <span className="text-[12px] text-[#71717A]">{t.timeUnit}</span>
           </div>
 
-          <div
-            role="group"
-            aria-label={t.scaleLabel}
-            className="flex items-center gap-0.5 rounded-lg border border-[#1F1F23] bg-[#070708] p-0.5"
-          >
-            {scaleModes.map((mode) => {
-              const active = scaleMode === mode.id
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setScaleMode(mode.id)}
-                  className={`rounded-md px-3 py-1 text-[12px] font-medium transition-colors ${
-                    active ? 'bg-[#1C1C21] text-white' : 'text-[#A1A1AA] hover:text-white'
-                  }`}
-                >
-                  {mode.label}
-                </button>
-              )
-            })}
+          <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#A1A1AA]">
+            {series.map((s) => (
+              <span key={s.key} className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="h-[2px] w-3.5"
+                  style={{ backgroundColor: s.stroke }}
+                />
+                {s.label}
+              </span>
+            ))}
           </div>
         </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#A1A1AA]">
-          <div className="flex items-center gap-5">
-            <span className="flex items-center gap-2">
-              <span aria-hidden="true" className="h-[2px] w-3.5 bg-white" />
-              Quick Sort · Go
-            </span>
-            <span className="flex items-center gap-2">
-              <span aria-hidden="true" className="w-3.5 border-t-2 border-dashed border-[#71717A]" />
-              Bubble Sort · Python
-            </span>
-          </div>
-
-          {maxPoint ? (
-            <span className="font-medium text-white tabular-nums">
-              {speedup}× {t.fasterAt} N = {maxPoint.n.toLocaleString(numberLocale)}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="mt-4 h-[250px] w-full">
+        <div className="mt-4 h-[260px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 8, right: 16, left: -10, bottom: 4 }}>
               <CartesianGrid stroke="#1A1A1E" vertical horizontal />
@@ -179,35 +284,29 @@ export function BenchmarkView() {
               <YAxis
                 scale={scaleMode}
                 domain={scaleMode === 'log' ? ['dataMin', 'auto'] : [0, 'auto']}
-                tickFormatter={(v: number) => (v >= 10 ? String(Math.round(v)) : v.toFixed(1))}
+                tickFormatter={(v: number) => (v >= 10 ? String(Math.round(v)) : v.toFixed(3))}
                 tick={{ fill: '#71717A', fontSize: 11, fontFamily: 'Montserrat' }}
                 axisLine={false}
                 tickLine={false}
-                width={48}
+                width={56}
               />
               <Tooltip
-                content={<ChartTooltip locale={locale} />}
+                content={<ChartTooltip locale={locale} series={series} />}
                 cursor={{ stroke: '#3F3F46', strokeDasharray: '3 3' }}
               />
-              <Line
-                type="monotone"
-                dataKey="bubbleMs"
-                stroke="#71717A"
-                strokeWidth={1.75}
-                strokeDasharray="5 4"
-                dot={{ r: 2.5, fill: '#71717A', stroke: '#0C0C0D', strokeWidth: 1 }}
-                activeDot={{ r: 4, fill: '#A1A1AA', stroke: '#0C0C0D', strokeWidth: 1.5 }}
-                isAnimationActive={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="quickMs"
-                stroke="#FFFFFF"
-                strokeWidth={2}
-                dot={{ r: 3, fill: '#FFFFFF', stroke: '#0C0C0D', strokeWidth: 1 }}
-                activeDot={{ r: 4.5, fill: '#FFFFFF', stroke: '#0C0C0D', strokeWidth: 1.5 }}
-                isAnimationActive={false}
-              />
+              {series.map((s) => (
+                <Line
+                  key={s.key}
+                  type="monotone"
+                  dataKey={s.key}
+                  stroke={s.stroke}
+                  strokeWidth={2}
+                  strokeDasharray={s.dashed ? '5 4' : undefined}
+                  dot={{ r: 2.5, fill: s.stroke, stroke: '#0C0C0D', strokeWidth: 1 }}
+                  activeDot={{ r: 4, fill: s.stroke, stroke: '#0C0C0D', strokeWidth: 1.5 }}
+                  isAnimationActive={false}
+                />
+              ))}
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -218,73 +317,66 @@ export function BenchmarkView() {
           <h2 id="run-comparison-heading" className="text-[15px] font-semibold text-white">
             {t.runComparison}
           </h2>
-          {maxPoint ? (
-            <span className="text-[12px] text-[#71717A] tabular-nums">
-              N = {maxPoint.n.toLocaleString(numberLocale)}
-            </span>
-          ) : null}
+          <span className="text-[12px] text-[#71717A] tabular-nums">
+            N = {maxSize.toLocaleString(numberLocale)}
+          </span>
         </div>
 
         <div
           tabIndex={0}
           role="region"
           aria-labelledby="run-comparison-heading"
-          className="table-wrapper"
+          className="overflow-x-auto"
         >
-          <table className="comparison-table text-left" style={tableStyle}>
+          <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-[#1F1F23] text-[12px] font-medium text-[#71717A]">
                 <th scope="col" className="py-2 pr-4 font-medium">
                   {t.metric}
                 </th>
                 <th scope="col" className="px-4 py-2 font-medium">
-                  Quick Sort · Go
+                  {t.minAvgMax}
                 </th>
-                <th scope="col" className="px-4 py-2 font-medium">
-                  Bubble Sort · Python
+                <th scope="col" className="px-4 py-2 text-right font-medium">
+                  {t.opsPerSec}
+                </th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">
+                  {t.comparisons}
                 </th>
                 <th scope="col" className="py-2 pl-4 text-right font-medium">
-                  {t.delta}
+                  {t.swaps}
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1A1A1E] text-[13px] tabular-nums">
-              {maxPoint ? (
-                <tr>
-                  <th scope="row" className="py-2.5 pr-4 font-normal text-[#A1A1AA]">
-                    {t.duration} (N = {maxPoint.n.toLocaleString(numberLocale)})
+              {latestRows.map(({ series: s, point }) => (
+                <tr key={s.key}>
+                  <th scope="row" className="py-2.5 pr-4 font-medium text-white">
+                    <span className="inline-flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="inline-block h-2 w-2 rounded-full"
+                        style={{ backgroundColor: s.stroke }}
+                      />
+                      {s.label}
+                    </span>
                   </th>
-                  <td className="px-4 py-2.5 font-medium text-white">
-                    {maxPoint.quickMs.toFixed(2)} {t.ms}
+                  <td className="px-4 py-2.5 text-[#E4E4E7]">
+                    {point.min_ms.toFixed(4)} /{' '}
+                    <span className="font-semibold text-white">{point.avg_ms.toFixed(4)}</span> /{' '}
+                    {point.max_ms.toFixed(4)} {t.ms}
                   </td>
-                  <td className="px-4 py-2.5 text-[#A1A1AA]">
-                    {maxPoint.bubbleMs.toFixed(2)} {t.ms}
+                  <td className="px-4 py-2.5 text-right text-[#A1A1AA]">
+                    {Math.round(point.ops_per_sec).toLocaleString(numberLocale)}
                   </td>
-                  <td className="py-2.5 pl-4 text-right font-medium text-white">
-                    {speedup}× {t.faster}
+                  <td className="px-4 py-2.5 text-right text-[#A1A1AA]">
+                    {point.comparisons.toLocaleString(numberLocale)}
+                  </td>
+                  <td className="py-2.5 pl-4 text-right text-[#A1A1AA]">
+                    {point.swaps.toLocaleString(numberLocale)}
                   </td>
                 </tr>
-              ) : null}
-
-              <tr>
-                <th scope="row" className="py-2.5 pr-4 font-normal text-[#A1A1AA]">
-                  {t.traceSteps} (N = {arraySize})
-                </th>
-                <td className="px-4 py-2.5 font-medium text-white">
-                  {leftRun.result.trace.length}
-                </td>
-                <td className="px-4 py-2.5 text-[#A1A1AA]">{rightRun.result.trace.length}</td>
-                <td className="py-2.5 pl-4 text-right font-medium text-white">{stepReduction}%</td>
-              </tr>
-
-              <tr>
-                <th scope="row" className="py-2.5 pr-4 font-normal text-[#A1A1AA]">
-                  {t.complexity}
-                </th>
-                <td className="px-4 py-2.5 font-medium text-white">{leftRun.complexity}</td>
-                <td className="px-4 py-2.5 text-[#A1A1AA]">{rightRun.complexity}</td>
-                <td className="py-2.5 pl-4 text-right text-[#A1A1AA]">{t.asymptotic}</td>
-              </tr>
+              ))}
             </tbody>
           </table>
         </div>

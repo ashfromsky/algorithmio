@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 
-import { api } from './api/client'
 import { AuthModal } from './components/AuthModal'
 import { BenchmarkView } from './components/BenchmarkView'
 import { Header } from './components/Header'
@@ -15,14 +14,15 @@ function App() {
   const stepForward = useAlgorithmStore((s) => s.stepForward)
   const stepBack = useAlgorithmStore((s) => s.stepBack)
   const togglePlay = useAlgorithmStore((s) => s.togglePlay)
+  const initializeApp = useAlgorithmStore((s) => s.initializeApp)
 
   useEffect(() => {
     document.documentElement.lang = locale
   }, [locale])
 
   useEffect(() => {
-    void api.GET('/api/health').catch(() => undefined)
-  }, [])
+    void initializeApp()
+  }, [initializeApp])
 
   useEffect(() => {
     if (!isPlaying) return

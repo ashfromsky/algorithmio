@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Algorithmio API",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "paths": {
     "/api/health": {
@@ -23,6 +23,27 @@
                   },
                   "type": "object",
                   "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/algorithms": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "List Algorithms",
+        "operationId": "list_algorithms_api_algorithms_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogResponse"
                 }
               }
             }
@@ -70,15 +91,334 @@
           }
         }
       }
+    },
+    "/api/comparisons": {
+      "post": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "Create Comparison",
+        "operationId": "create_comparison_api_comparisons_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComparisonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comparisons/{comparison_id}": {
+      "get": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "Get Comparison",
+        "operationId": "get_comparison_api_comparisons__comparison_id__get",
+        "parameters": [
+          {
+            "name": "comparison_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Comparison Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/comparisons": {
+      "get": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "List My Comparisons",
+        "operationId": "list_my_comparisons_api_me_comparisons_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/github": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Github Login",
+        "operationId": "github_login_api_auth_github_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/github/callback": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Github Callback",
+        "operationId": "github_callback_api_auth_github_callback_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Code"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Auth Me",
+        "operationId": "auth_me_api_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Auth Logout",
+        "operationId": "auth_logout_api_auth_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AlgorithmCatalogItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "complexity": {
+            "$ref": "#/components/schemas/ComplexityInfo"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "upstream": {
+            "$ref": "#/components/schemas/UpstreamInfo"
+          },
+          "implemented_languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Implemented Languages"
+          },
+          "tested_languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tested Languages"
+          },
+          "missing_languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Languages"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "sources": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AlgorithmSourceBundle"
+            },
+            "type": "object",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "complexity",
+          "description",
+          "upstream",
+          "available"
+        ],
+        "title": "AlgorithmCatalogItem"
+      },
+      "AlgorithmSourceBundle": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "code_refs": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Code Refs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "lines",
+          "code_refs"
+        ],
+        "title": "AlgorithmSourceBundle"
+      },
       "BenchmarkPoint": {
         "properties": {
           "algorithm": {
             "type": "string",
             "title": "Algorithm"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "default": "python"
           },
           "input_size": {
             "type": "integer",
@@ -87,6 +427,36 @@
           "duration_ms": {
             "type": "number",
             "title": "Duration Ms"
+          },
+          "min_ms": {
+            "type": "number",
+            "title": "Min Ms",
+            "default": 0.0
+          },
+          "avg_ms": {
+            "type": "number",
+            "title": "Avg Ms",
+            "default": 0.0
+          },
+          "max_ms": {
+            "type": "number",
+            "title": "Max Ms",
+            "default": 0.0
+          },
+          "ops_per_sec": {
+            "type": "number",
+            "title": "Ops Per Sec",
+            "default": 0.0
+          },
+          "comparisons": {
+            "type": "integer",
+            "title": "Comparisons",
+            "default": 0
+          },
+          "swaps": {
+            "type": "integer",
+            "title": "Swaps",
+            "default": 0
           }
         },
         "type": "object",
@@ -97,36 +467,309 @@
         ],
         "title": "BenchmarkPoint"
       },
+      "CatalogResponse": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "title": "Schema Version",
+            "default": 1
+          },
+          "synced_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Synced At"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageInfo"
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "algorithms": {
+            "items": {
+              "$ref": "#/components/schemas/AlgorithmCatalogItem"
+            },
+            "type": "array",
+            "title": "Algorithms"
+          }
+        },
+        "type": "object",
+        "title": "CatalogResponse"
+      },
+      "CompareOptions": {
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "search_scenario": {
+            "type": "string",
+            "enum": [
+              "found",
+              "not_found"
+            ],
+            "title": "Search Scenario",
+            "default": "found"
+          }
+        },
+        "type": "object",
+        "title": "CompareOptions"
+      },
       "CompareRequest": {
         "properties": {
           "values": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array",
+                "maxItems": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Values"
+          },
+          "array_size": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Array Size",
+            "default": 25
+          },
+          "distribution": {
+            "type": "string",
+            "enum": [
+              "random",
+              "reversed",
+              "nearly-sorted",
+              "sorted"
+            ],
+            "title": "Distribution",
+            "default": "reversed"
+          },
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "default": 42
           },
           "algorithms": {
             "items": {
               "type": "string"
             },
             "type": "array",
+            "maxItems": 6,
             "minItems": 1,
             "title": "Algorithms",
             "default": [
-              "bubble",
-              "quick"
+              "quicksort",
+              "bubble_sort"
             ]
+          },
+          "languages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Languages"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "default": "python"
+          },
+          "runs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RunTarget"
+                },
+                "type": "array",
+                "maxItems": 6,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs"
+          },
+          "include_trace": {
+            "type": "boolean",
+            "title": "Include Trace",
+            "default": true
+          },
+          "include_benchmark": {
+            "type": "boolean",
+            "title": "Include Benchmark",
+            "default": true
+          },
+          "benchmark_mode": {
+            "type": "string",
+            "enum": [
+              "algorithm",
+              "language"
+            ],
+            "title": "Benchmark Mode",
+            "default": "algorithm"
+          },
+          "benchmark_language": {
+            "type": "string",
+            "title": "Benchmark Language",
+            "default": "python"
+          },
+          "benchmark_algorithm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Algorithm"
+          },
+          "benchmark_algorithms": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Algorithms"
+          },
+          "benchmark_languages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Languages"
+          },
+          "benchmark_sizes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Sizes"
+          },
+          "options": {
+            "$ref": "#/components/schemas/CompareOptions"
           }
         },
         "type": "object",
-        "required": [
-          "values"
-        ],
         "title": "CompareRequest"
       },
       "CompareResponse": {
         "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": 42
+          },
+          "distribution": {
+            "type": "string",
+            "enum": [
+              "random",
+              "reversed",
+              "nearly-sorted",
+              "sorted"
+            ],
+            "title": "Distribution",
+            "default": "reversed"
+          },
+          "input_values": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Input Values"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "search_scenario": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "not_found"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Scenario"
+          },
+          "benchmark_mode": {
+            "type": "string",
+            "enum": [
+              "algorithm",
+              "language"
+            ],
+            "title": "Benchmark Mode",
+            "default": "algorithm"
+          },
           "runs": {
             "items": {
               "$ref": "#/components/schemas/RunResult"
@@ -149,6 +792,128 @@
         ],
         "title": "CompareResponse"
       },
+      "ComparisonHistoryResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonRecord"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ComparisonHistoryResponse"
+      },
+      "ComparisonRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config"
+          },
+          "summary": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Summary"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "share_path": {
+            "type": "string",
+            "title": "Share Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "config",
+          "summary",
+          "created_at",
+          "share_path"
+        ],
+        "title": "ComparisonRecord"
+      },
+      "ComplexityInfo": {
+        "properties": {
+          "best": {
+            "type": "string",
+            "title": "Best"
+          },
+          "average": {
+            "type": "string",
+            "title": "Average"
+          },
+          "worst": {
+            "type": "string",
+            "title": "Worst"
+          },
+          "space": {
+            "type": "string",
+            "title": "Space"
+          },
+          "display": {
+            "type": "string",
+            "title": "Display"
+          }
+        },
+        "type": "object",
+        "required": [
+          "best",
+          "average",
+          "worst",
+          "space",
+          "display"
+        ],
+        "title": "ComplexityInfo"
+      },
+      "CreateComparisonRequest": {
+        "properties": {
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "config"
+        ],
+        "title": "CreateComparisonRequest"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -162,6 +927,40 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "LanguageInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "filename"
+        ],
+        "title": "LanguageInfo"
+      },
+      "LogoutResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "LogoutResponse"
+      },
       "RunResult": {
         "properties": {
           "algorithm": {
@@ -171,6 +970,11 @@
           "language": {
             "type": "string",
             "title": "Language"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "default": "sorting"
           },
           "duration_ms": {
             "type": "number",
@@ -182,6 +986,39 @@
             },
             "type": "array",
             "title": "Result"
+          },
+          "comparisons": {
+            "type": "integer",
+            "title": "Comparisons",
+            "default": 0
+          },
+          "swaps": {
+            "type": "integer",
+            "title": "Swaps",
+            "default": 0
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename",
+            "default": ""
+          },
+          "code_lines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Code Lines"
           },
           "trace": {
             "items": {
@@ -196,10 +1033,27 @@
           "algorithm",
           "language",
           "duration_ms",
-          "result",
-          "trace"
+          "result"
         ],
         "title": "RunResult"
+      },
+      "RunTarget": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "title": "Algorithm"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "default": "python"
+          }
+        },
+        "type": "object",
+        "required": [
+          "algorithm"
+        ],
+        "title": "RunTarget"
       },
       "TraceStep": {
         "properties": {
@@ -211,21 +1065,193 @@
             "type": "string",
             "title": "Operation"
           },
+          "code_ref": {
+            "type": "string",
+            "title": "Code Ref",
+            "default": ""
+          },
+          "line": {
+            "type": "integer",
+            "title": "Line",
+            "default": 1
+          },
           "indices": {
             "items": {
               "type": "integer"
             },
             "type": "array",
             "title": "Indices"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
           }
         },
         "type": "object",
         "required": [
           "sequence",
-          "operation",
-          "indices"
+          "operation"
         ],
         "title": "TraceStep"
+      },
+      "UpstreamInfo": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "article_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article Path"
+          },
+          "commit_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Sha"
+          },
+          "repo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo Url"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "canonical_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Url"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "license_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Url"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "UpstreamInfo"
+      },
+      "UserResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "github_id": {
+            "type": "integer",
+            "title": "Github Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "github_id",
+          "username",
+          "created_at"
+        ],
+        "title": "UserResponse"
       },
       "ValidationError": {
         "properties": {

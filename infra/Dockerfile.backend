@@ -1,19 +1,44 @@
-FROM golang:1.24-alpine AS runner-build
-WORKDIR /src
-COPY backend/runners/go.mod ./
-COPY backend/runners/runner.go ./
-RUN mkdir -p /out && go build -o /out/runner_go .
+FROM golang:1.24-bookworm AS go-build
+WORKDIR /src/backend
+COPY backend/algorithms/implementations/go ./algorithms/implementations/go
+COPY backend/runners/go.mod backend/runners/runner.go ./runners/
+RUN mkdir -p /out && cd runners && go build -o /out/runner_go ./runner.go
+
+FROM rust:1.85-slim-bookworm AS rust-build
+WORKDIR /src/backend
+COPY backend/algorithms/implementations/rust ./algorithms/implementations/rust
+COPY backend/runners/runner.rs ./runners/
+RUN mkdir -p /out && rustc -O runners/runner.rs -o /out/runner_rust
+
+FROM debian:bookworm-slim AS cpp-java-build
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends g++ default-jdk-headless \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src/backend
+COPY backend/algorithms/implementations/cpp ./algorithms/implementations/cpp
+COPY backend/algorithms/implementations/java ./algorithms/implementations/java
+COPY backend/runners/runner.cpp backend/runners/Runner.java ./runners/
+RUN mkdir -p /out/java \
+    && g++ -O3 -std=c++20 runners/runner.cpp -o /out/runner_cpp \
+    && javac -d /out/java algorithms/implementations/java/Algorithms.java runners/Runner.java
 
 FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 WORKDIR /app/backend
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends nodejs npm \
+    && apt-get install -y --no-install-recommends nodejs default-jre-headless \
     && rm -rf /var/lib/apt/lists/*
 COPY backend/pyproject.toml ./
 COPY backend/app ./app
+COPY backend/alembic ./alembic
+COPY backend/alembic.ini ./
+COPY backend/algorithms ./algorithms
+COPY backend/runners/runner.py backend/runners/runner.mjs ./runners/
 RUN pip install --no-cache-dir .
-COPY --from=runner-build /out/runner_go ./bin/runner_go
+COPY --from=go-build /out/runner_go ./bin/runner_go
+COPY --from=rust-build /out/runner_rust ./bin/runner_rust
+COPY --from=cpp-java-build /out/runner_cpp ./bin/runner_cpp
+COPY --from=cpp-java-build /out/java ./bin/java
 EXPOSE 8000
 CMD ["granian", "--interface", "asgi", "--host", "0.0.0.0", "--port", "8000", "app.main:app"]
