@@ -171,6 +171,38 @@ interface AppState {
   refreshHistory: () => Promise<void>
 }
 
+function formatApiError(err: unknown, status: number): string {
+  if (typeof err === 'string' && err.trim()) return err
+  if (err && typeof err === 'object' && 'detail' in err) {
+    const detail = (err as { detail: unknown }).detail
+    if (typeof detail === 'string' && detail.trim()) return detail
+    if (Array.isArray(detail)) {
+      const msgs = detail
+        .map((item) => {
+          if (typeof item === 'string') return item
+          if (item && typeof item === 'object' && 'msg' in item) {
+            const loc = Array.isArray((item as { loc?: unknown[] }).loc)
+              ? (item as { loc: unknown[] }).loc.join('.')
+              : ''
+            const msg = String((item as { msg: unknown }).msg)
+            return loc ? `${loc}: ${msg}` : msg
+          }
+          return JSON.stringify(item)
+        })
+        .filter(Boolean)
+      if (msgs.length > 0) return msgs.join('; ')
+    }
+    if (detail && typeof detail === 'object') {
+      return JSON.stringify(detail)
+    }
+  }
+  return `Request failed (${status})`
+}
+
+function isJsonResponse(resp: Response): boolean {
+  return (resp.headers.get('content-type') || '').toLowerCase().includes('application/json')
+}
+
 export const useAlgorithmStore = create<AppState>((set, get) => ({
   locale: 'uk',
   activeView: 'trace',
@@ -228,7 +260,7 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
   refreshHistory: async () => {
     try {
       const resp = await fetch('/api/me/comparisons', { credentials: 'include' })
-      if (!resp.ok) return
+      if (!resp.ok || !isJsonResponse(resp)) return
       const data = (await resp.json()) as { items?: ComparisonRecord[] }
       set({ history: data.items ?? [] })
     } catch {
@@ -242,11 +274,11 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
         fetch('/api/algorithms'),
         fetch('/api/auth/me', { credentials: 'include' }),
       ])
-      if (catResp.ok) {
+      if (catResp.ok && isJsonResponse(catResp)) {
         const catalog = (await catResp.json()) as CatalogResponse
         set({ catalog })
       }
-      if (meResp.ok) {
+      if (meResp.ok && isJsonResponse(meResp)) {
         const user = (await meResp.json()) as AuthUser
         set({ user })
         await get().refreshHistory()
@@ -427,7 +459,7 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
       })
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({}))
-        set({ errorMessage: err.detail || `Request failed (${resp.status})`, isRunning: false })
+        set({ errorMessage: formatApiError(err, resp.status), isRunning: false })
         return
       }
       const data = (await resp.json()) as CompareResponse
