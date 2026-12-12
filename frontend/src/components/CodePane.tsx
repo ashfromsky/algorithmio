@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+
 interface CodePaneProps {
   filename: string
   lines: string[]
@@ -23,6 +25,17 @@ function tokenClass(part: string): string {
 }
 
 export function CodePane({ filename, lines, activeLine, codeRef }: CodePaneProps) {
+  const preRef = useRef<HTMLPreElement>(null)
+  const activeRowRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const container = preRef.current
+    const row = activeRowRef.current
+    if (!container || !row) return
+    const targetTop = row.offsetTop - container.clientHeight / 2 + row.clientHeight / 2
+    container.scrollTop = Math.max(0, targetTop)
+  }, [activeLine, filename])
+
   return (
     <div className="border-t border-[#1A1A1E] bg-[#070708]">
       <div className="flex items-center justify-between gap-2 border-b border-[#16161A] px-4 py-2">
@@ -32,7 +45,10 @@ export function CodePane({ filename, lines, activeLine, codeRef }: CodePaneProps
         ) : null}
       </div>
 
-      <pre className="m-0 max-h-[320px] overflow-auto px-2 py-2.5 font-mono text-[12px] leading-[1.68]">
+      <pre
+        ref={preRef}
+        className="relative m-0 max-h-[320px] overflow-auto px-2 py-2.5 font-mono text-[12px] leading-[1.68]"
+      >
         <code>
           {lines.map((line, index) => {
             const lineNumber = index + 1
@@ -42,6 +58,7 @@ export function CodePane({ filename, lines, activeLine, codeRef }: CodePaneProps
             return (
               <div
                 key={lineNumber}
+                ref={isActive ? activeRowRef : undefined}
                 className={`flex items-center rounded-md px-2 transition-colors ${
                   isActive ? 'bg-[#1C1C21]' : 'bg-transparent'
                 }`}
