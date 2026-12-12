@@ -119,6 +119,21 @@ async def run_comparison(req: CompareRequest) -> CompareResponse:
     bench_keys = [(t.algorithm, t.language) for t in bench_targets]
     unique_keys = list(dict.fromkeys(trace_keys + bench_keys))
 
+    probe_arrays_by_category: dict[str, list[dict[str, Any]]] = {}
+    probe_needed_cats = {
+        categories[algo]
+        for algo, lang in trace_keys
+        if (algo, lang) not in bench_keys
+    }
+    for cat in probe_needed_cats:
+        probe_arrays_by_category[cat] = build_benchmark_arrays(
+            category=cat,
+            distribution=req.distribution,
+            seed=req.seed,
+            search_scenario=req.options.search_scenario,
+            sizes=[250],
+        )
+
     tasks: list[dict[str, Any]] = []
     for algo, lang in unique_keys:
         cat = categories[algo]
@@ -139,13 +154,21 @@ async def run_comparison(req: CompareRequest) -> CompareResponse:
         else:
             tgt_for_run = resolved_target
 
+        bench_payload = (
+            bench_arrays_by_category.get(cat)
+            if wants_bench
+            else probe_arrays_by_category.get(cat)
+            if wants_trace
+            else None
+        )
+
         tasks.append(
             {
                 "algorithm": algo,
                 "language": lang,
                 "options": {"target": tgt_for_run if tgt_for_run is not None else 0},
                 "trace_array": t_arr,
-                "benchmark_arrays": bench_arrays_by_category.get(cat) if wants_bench else None,
+                "benchmark_arrays": bench_payload,
                 "seed": req.seed,
                 "distribution": req.distribution,
             }

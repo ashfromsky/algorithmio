@@ -16,6 +16,7 @@ interface TracePanelProps {
   locale: Locale
   run: AlgorithmRun
   frame: TraceFrame
+  speedupFactor: number | null
   algorithms: AlgorithmCatalogItem[]
   languages: LanguageInfo[]
   selectedAlgorithm: string
@@ -24,10 +25,18 @@ interface TracePanelProps {
   onLanguageChange: (lang: LanguageId) => void
 }
 
+function formatDurationMs(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return '—'
+  if (ms < 0.01) return ms.toFixed(4)
+  if (ms < 1) return ms.toFixed(3)
+  return ms.toFixed(2)
+}
+
 function TracePanel({
   locale,
   run,
   frame,
+  speedupFactor,
   algorithms,
   languages,
   selectedAlgorithm,
@@ -36,6 +45,7 @@ function TracePanel({
   onLanguageChange,
 }: TracePanelProps) {
   const t = getTranslations(locale).trace
+  const benchT = getTranslations(locale).benchmark
   const minVal = frame.array.length > 0 ? Math.min(...frame.array) : 0
   const maxVal = frame.array.length > 0 ? Math.max(...frame.array) : 1
   const span = Math.max(1, maxVal - Math.min(0, minVal))
@@ -78,9 +88,23 @@ function TracePanel({
           </select>
         </div>
 
-        <p className="text-[12px] font-medium text-[#A1A1AA] tabular-nums">
-          {frame.comparisons} {t.cmp} · {frame.swaps} {t.swaps} ·{' '}
-          <span className="text-[#71717A]">{run.complexity}</span>
+        <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-[#A1A1AA] tabular-nums">
+          {run.result.duration_ms > 0 ? (
+            <span className="rounded bg-[#141417] px-1.5 py-0.5 text-[#E4E4E7]">
+              {formatDurationMs(run.result.duration_ms)} {benchT.ms}
+            </span>
+          ) : null}
+          {speedupFactor !== null && speedupFactor >= 1.2 ? (
+            <span className="rounded bg-emerald-950/60 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+              {speedupFactor >= 10
+                ? `${Math.round(speedupFactor)}×`
+                : `${speedupFactor.toFixed(1)}×`}
+            </span>
+          ) : null}
+          <span>
+            {frame.comparisons} {t.cmp} · {frame.swaps} {t.swaps} ·{' '}
+            <span className="text-[#71717A]">{run.complexity}</span>
+          </span>
         </p>
       </div>
 
@@ -157,12 +181,39 @@ export function SplitTraceView() {
   const leftRun = useAlgorithmStore((s) => s.leftRun)
   const rightRun = useAlgorithmStore((s) => s.rightRun)
   const currentStep = useAlgorithmStore((s) => s.currentStep)
+  const maxStep = useAlgorithmStore((s) => s.maxStep)
+  const traceSyncMode = useAlgorithmStore((s) => s.traceSyncMode)
   const isRunning = useAlgorithmStore((s) => s.isRunning)
   const errorMessage = useAlgorithmStore((s) => s.errorMessage)
 
   const t = getTranslations(locale).trace
-  const leftFrame = leftRun.frames[Math.min(currentStep, leftRun.frames.length - 1)]
-  const rightFrame = rightRun.frames[Math.min(currentStep, rightRun.frames.length - 1)]
+  const leftMax = Math.max(0, leftRun.frames.length - 1)
+  const rightMax = Math.max(0, rightRun.frames.length - 1)
+  const leftMs = leftRun.result.duration_ms
+  const rightMs = rightRun.result.duration_ms
+
+  let leftIdx = Math.min(currentStep, leftMax)
+  let rightIdx = Math.min(currentStep, rightMax)
+  let leftSpeedup: number | null = null
+  let rightSpeedup: number | null = null
+
+  if (leftMs > 0 && rightMs > 0) {
+    if (leftMs < rightMs) leftSpeedup = rightMs / leftMs
+    else if (rightMs < leftMs) rightSpeedup = leftMs / rightMs
+  }
+
+  if (traceSyncMode === 'realtime' && leftMs > 0 && rightMs > 0 && maxStep > 0) {
+    const rawRatio = Math.max(leftMs, rightMs) / Math.min(leftMs, rightMs)
+    const visualRatio = Math.min(8, Math.max(1, Math.pow(rawRatio, 0.42)))
+    const leftScale = leftMs < rightMs ? visualRatio : 1
+    const rightScale = rightMs < leftMs ? visualRatio : 1
+    const progress = currentStep / maxStep
+    leftIdx = Math.min(leftMax, Math.round(Math.min(1, progress * leftScale) * leftMax))
+    rightIdx = Math.min(rightMax, Math.round(Math.min(1, progress * rightScale) * rightMax))
+  }
+
+  const leftFrame = leftRun.frames[leftIdx]
+  const rightFrame = rightRun.frames[rightIdx]
 
   const availableAlgorithms = (catalog?.algorithms ?? []).filter(
     (a) => a.available && a.category === category,
@@ -222,6 +273,7 @@ export function SplitTraceView() {
           locale={locale}
           run={leftRun}
           frame={leftFrame}
+          speedupFactor={leftSpeedup}
           algorithms={availableAlgorithms}
           languages={languages}
           selectedAlgorithm={leftAlgorithm}
@@ -233,6 +285,7 @@ export function SplitTraceView() {
           locale={locale}
           run={rightRun}
           frame={rightFrame}
+          speedupFactor={rightSpeedup}
           algorithms={availableAlgorithms}
           languages={languages}
           selectedAlgorithm={rightAlgorithm}

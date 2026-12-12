@@ -130,6 +130,7 @@ interface AppState {
   maxStep: number
   isPlaying: boolean
   speed: PlaybackSpeed
+  traceSyncMode: 'realtime' | 'lockstep'
   scaleMode: ScaleMode
   isInitializing: boolean
   isRunning: boolean
@@ -167,6 +168,7 @@ interface AppState {
   resetTrace: () => void
   setStep: (step: number) => void
   cycleSpeed: () => void
+  toggleTraceSyncMode: () => void
   setScaleMode: (mode: ScaleMode) => void
   triggerRun: () => Promise<void>
   shareComparison: () => Promise<void>
@@ -239,6 +241,7 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
   maxStep: 0,
   isPlaying: false,
   speed: 1,
+  traceSyncMode: 'realtime',
   scaleMode: 'linear',
   isInitializing: true,
   isRunning: false,
@@ -445,6 +448,11 @@ export const useAlgorithmStore = create<AppState>((set, get) => ({
   cycleSpeed: () =>
     set((s) => ({
       speed: SPEEDS[(SPEEDS.indexOf(s.speed) + 1) % SPEEDS.length],
+    })),
+
+  toggleTraceSyncMode: () =>
+    set((s) => ({
+      traceSyncMode: s.traceSyncMode === 'realtime' ? 'lockstep' : 'realtime',
     })),
 
   setScaleMode: (scaleMode) => set({ scaleMode }),

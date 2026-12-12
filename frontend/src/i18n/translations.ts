@@ -56,6 +56,9 @@ export const TRANSLATIONS = {
       cycleSpeed: 'Змінити швидкість відтворення',
       scrubberLabel: 'Повзунок кроків трасування',
       step: 'Крок',
+      realSpeed: 'Реал. час',
+      lockstep: '1:1 крок',
+      timingModeTitle: 'Перемкнути режим синхронізації: реальне співвідношення швидкості чи 1:1 по кроках',
     },
     trace: {
       title: 'Покрокове трасування',
@@ -165,6 +168,9 @@ export const TRANSLATIONS = {
       cycleSpeed: 'Cycle playback speed',
       scrubberLabel: 'Trace step scrubber',
       step: 'Step',
+      realSpeed: 'Real speed',
+      lockstep: '1:1 step',
+      timingModeTitle: 'Toggle playback sync: real language speed ratio or 1:1 step lockstep',
     },
     trace: {
       title: 'Split-screen trace',

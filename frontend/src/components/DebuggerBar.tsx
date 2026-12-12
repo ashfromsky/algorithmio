@@ -9,6 +9,7 @@ export function DebuggerBar() {
   const currentStep = useAlgorithmStore((s) => s.currentStep)
   const maxStep = useAlgorithmStore((s) => s.maxStep)
   const speed = useAlgorithmStore((s) => s.speed)
+  const traceSyncMode = useAlgorithmStore((s) => s.traceSyncMode)
 
   const togglePlay = useAlgorithmStore((s) => s.togglePlay)
   const stepBack = useAlgorithmStore((s) => s.stepBack)
@@ -16,6 +17,7 @@ export function DebuggerBar() {
   const resetTrace = useAlgorithmStore((s) => s.resetTrace)
   const setStep = useAlgorithmStore((s) => s.setStep)
   const cycleSpeed = useAlgorithmStore((s) => s.cycleSpeed)
+  const toggleTraceSyncMode = useAlgorithmStore((s) => s.toggleTraceSyncMode)
 
   const t = getTranslations(locale).debugger
 
@@ -80,6 +82,19 @@ export function DebuggerBar() {
         >
           <span className="text-[#71717A]">{t.speed}</span>
           <span className="text-white">{speed}×</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleTraceSyncMode}
+          title={t.timingModeTitle}
+          className={`flex h-8 items-center rounded-lg border px-2.5 text-[12px] font-medium transition-colors ${
+            traceSyncMode === 'realtime'
+              ? 'border-[#3F3F46] bg-[#1C1C21] text-white'
+              : 'border-[#242429] bg-[#111113] text-[#A1A1AA] hover:border-[#3F3F46] hover:text-white'
+          }`}
+        >
+          {traceSyncMode === 'realtime' ? t.realSpeed : t.lockstep}
         </button>
       </div>
 
