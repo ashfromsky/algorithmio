@@ -1,4 +1,4 @@
-import { Play } from 'lucide-react'
+import { Check, Play, Share2 } from 'lucide-react'
 
 import { getTranslations } from '../i18n/translations'
 import { useAlgorithmStore } from '../store'
@@ -12,6 +12,9 @@ export function Header() {
   const setActiveView = useAlgorithmStore((s) => s.setActiveView)
   const triggerRun = useAlgorithmStore((s) => s.triggerRun)
   const isRunning = useAlgorithmStore((s) => s.isRunning)
+  const shareComparison = useAlgorithmStore((s) => s.shareComparison)
+  const isSharing = useAlgorithmStore((s) => s.isSharing)
+  const shareNotice = useAlgorithmStore((s) => s.shareNotice)
 
   const t = getTranslations(locale).nav
 
@@ -60,7 +63,7 @@ export function Header() {
           </div>
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleLocale}
@@ -72,8 +75,28 @@ export function Header() {
 
           <button
             type="button"
-            onClick={triggerRun}
-            className="flex h-8 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-[#050505] transition-colors hover:bg-[#E4E4E7]"
+            onClick={() => void shareComparison()}
+            disabled={isSharing || isRunning}
+            className="flex h-8 items-center gap-1.5 rounded-full border border-[#242429] bg-[#0C0C0D] px-3.5 text-[12px] font-medium text-[#E4E4E7] transition-colors hover:border-[#3F3F46] hover:bg-[#141417] disabled:opacity-50"
+          >
+            {shareNotice ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+                <span>{t.copied}</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
+                <span className="hidden sm:inline">{t.share}</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void triggerRun()}
+            disabled={isRunning}
+            className="flex h-8 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-[#050505] transition-colors hover:bg-[#E4E4E7] disabled:opacity-70"
           >
             <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.75} />
             <span>{isRunning ? t.running : t.run}</span>

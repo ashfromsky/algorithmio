@@ -2,28 +2,37 @@ interface CodePaneProps {
   filename: string
   lines: string[]
   activeLine: number
+  codeRef?: string
 }
 
 const TOKEN_RE =
-  /(\/\/.*|#.*|\b(?:func|for|if|def|in|return)\b|\b(?:int)\b|\b(?:partition|medianOfThree|bubble_sort|len|range)\b|-?\b\d+\b)/g
+  /(\/\/.*|#.*|\b(?:func|for|while|if|else|elif|def|in|return|let|const|fn|mut|pub|match|int|long|void|public|private|static|final|inline|size_t|int64_t|uint64_t|bool|var|export|function|break|continue)\b|-?\b\d+\b)/g
 
 function tokenClass(part: string): string {
   if (part.startsWith('//') || part.startsWith('#')) return 'text-[#66666E]'
-  if (/^(func|for|if|def|in|return)$/.test(part)) return 'text-[#CFA987]'
-  if (part === 'int') return 'text-[#AFA9BE]'
-  if (/^(partition|medianOfThree|bubble_sort|len|range)$/.test(part)) return 'text-[#96B8AD]'
+  if (
+    /^(func|for|while|if|else|elif|def|in|return|let|const|fn|mut|pub|match|export|function|break|continue|public|private|static|final|inline)$/.test(
+      part,
+    )
+  ) {
+    return 'text-[#CFA987]'
+  }
+  if (/^(int|long|void|size_t|int64_t|uint64_t|bool|var)$/.test(part)) return 'text-[#AFA9BE]'
   if (/^-?\d+$/.test(part)) return 'text-[#C8B29A]'
   return 'text-[#E4E4E7]'
 }
 
-export function CodePane({ filename, lines, activeLine }: CodePaneProps) {
+export function CodePane({ filename, lines, activeLine, codeRef }: CodePaneProps) {
   return (
     <div className="border-t border-[#1A1A1E] bg-[#070708]">
-      <div className="flex items-center justify-between border-b border-[#16161A] px-4 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-[#16161A] px-4 py-2">
         <span className="text-[12px] font-medium text-[#A1A1AA]">{filename}</span>
+        {codeRef ? (
+          <span className="truncate font-mono text-[11px] text-[#71717A]">{codeRef}</span>
+        ) : null}
       </div>
 
-      <pre className="m-0 overflow-x-auto px-2 py-2.5 font-mono text-[12px] leading-[1.72]">
+      <pre className="m-0 max-h-[320px] overflow-auto px-2 py-2.5 font-mono text-[12px] leading-[1.68]">
         <code>
           {lines.map((line, index) => {
             const lineNumber = index + 1
@@ -40,7 +49,7 @@ export function CodePane({ filename, lines, activeLine }: CodePaneProps) {
                 <span
                   aria-hidden="true"
                   className={`w-7 shrink-0 pr-3 text-right tabular-nums select-none ${
-                    isActive ? 'text-[#A1A1AA]' : 'text-[#52525B]'
+                    isActive ? 'text-[#E4E4E7]' : 'text-[#52525B]'
                   }`}
                 >
                   {String(lineNumber).padStart(2, '0')}
